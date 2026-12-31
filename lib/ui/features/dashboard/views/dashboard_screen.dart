@@ -62,7 +62,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onRefresh: vm.loadDashboard,
           color: AppColors.jet,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              kFloatingNavBottomClearance +
+                  MediaQuery.paddingOf(context).bottom +
+                  24,
+            ),
             children: [
               _HeroBanner(),
               const SizedBox(height: 14),

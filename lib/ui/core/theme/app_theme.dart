@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Bottom clearance reserved for the floating Liquid Glass navigation bar.
+const double kFloatingNavBottomClearance = 86.0;
+
 class AppColors {
   AppColors._();
 

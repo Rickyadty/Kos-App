@@ -102,8 +102,14 @@ class _PaymentsTabViewState extends State<PaymentsTabView> {
                               onRefresh: vm.loadPayments,
                               color: AppColors.jet,
                               child: ListView.separated(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                                padding: EdgeInsets.fromLTRB(
+                                  16,
+                                  8,
+                                  16,
+                                  kFloatingNavBottomClearance +
+                                      MediaQuery.paddingOf(context).bottom +
+                                      84,
+                                ),
                                 itemCount:
                                     vm.payments.length + (vm.hasMore ? 1 : 0),
                                 separatorBuilder: (_, _) =>

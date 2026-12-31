@@ -1,3 +1,4 @@
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -273,67 +274,103 @@ class _MainShellState extends State<MainShell> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _currentIndex,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          DashboardScreen(
-            viewModel: widget.dashboardViewModel,
-            onNavigateToRooms: () => _openTab(1),
-            onNavigateToTenants: () => _openTab(2),
-            onNavigateToBills: () => _openTab(4, financeSegment: 0),
-            onNavigateToPayments: () => _openTab(4, financeSegment: 1),
-            onOpenBillDetail: _openBillDetailFromDashboard,
-            onOpenPaymentDetail: _openPaymentDetailFromDashboard,
+          IndexedStack(
+            index: _currentIndex,
+            children: [
+              DashboardScreen(
+                viewModel: widget.dashboardViewModel,
+                onNavigateToRooms: () => _openTab(1),
+                onNavigateToTenants: () => _openTab(2),
+                onNavigateToBills: () => _openTab(4, financeSegment: 0),
+                onNavigateToPayments: () => _openTab(4, financeSegment: 1),
+                onOpenBillDetail: _openBillDetailFromDashboard,
+                onOpenPaymentDetail: _openPaymentDetailFromDashboard,
+              ),
+              RoomsScreen(viewModel: widget.roomsViewModel),
+              TenantsScreen(viewModel: widget.tenantsViewModel),
+              RentalsScreen(viewModel: widget.rentalsViewModel),
+              FinanceScreen(
+                activeSegment: _financeSegment,
+                onSegmentChanged: (s) => setState(() => _financeSegment = s),
+                billsViewModel: widget.billsViewModel,
+                paymentsViewModel: widget.paymentsViewModel,
+              ),
+            ],
           ),
-          RoomsScreen(viewModel: widget.roomsViewModel),
-          TenantsScreen(viewModel: widget.tenantsViewModel),
-          RentalsScreen(viewModel: widget.rentalsViewModel),
-          FinanceScreen(
-            activeSegment: _financeSegment,
-            onSegmentChanged: (s) => setState(() => _financeSegment = s),
-            billsViewModel: widget.billsViewModel,
-            paymentsViewModel: widget.paymentsViewModel,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final barWidth =
+                  (constraints.maxWidth - 24).clamp(280.0, 440.0);
+              return LiquidGlassTabBar(
+                selectedIndex: _currentIndex,
+                onChanged: (index) => _openTab(index),
+                width: barWidth,
+                height: 64,
+                margin: const EdgeInsets.only(bottom: 12),
+                itemPadding: 5,
+                style: LiquidGlassTabBar.defaultStyle.copyWith(
+                  color: const Color(0xB8FFFFFF),
+                  blur: 3.0,
+                  saturation: 1.6,
+                  refractionIndex: 1.18,
+                  refractionWidth: 16,
+                  shadow: const LiquidGlassShadow(blur: 24, opacity: 0.14),
+                ),
+                itemStyle: const LiquidGlassTabItemStyle(
+                  selectedColor: AppColors.jet,
+                  unselectedColor: AppColors.slate600,
+                  iconSize: 22,
+                  underGlassIconSize: 24,
+                  labelFontSize: 10,
+                  underGlassLabelFontSize: 10,
+                  iconLabelGap: 2,
+                  selectedFontWeight: FontWeight.w700,
+                  unselectedFontWeight: FontWeight.w600,
+                ),
+                pillStyle: const LiquidGlassTabPillStyle(
+                  mode: LiquidGlassPillMode.impellerOnly,
+                  animated: true,
+                  confineToBar: true,
+                  color: Color(0x220F0F11),
+                  growHeight: 6,
+                  growWidth: 10,
+                  refractionIndex: 1.02,
+                  refractionWidth: 22,
+                ),
+                items: const [
+                  LiquidGlassTabBarItem(
+                    icon: Icons.dashboard_outlined,
+                    selectedIcon: Icons.dashboard_rounded,
+                    label: 'Dashboard',
+                  ),
+                  LiquidGlassTabBarItem(
+                    icon: Icons.bed_outlined,
+                    selectedIcon: Icons.bed_rounded,
+                    label: 'Kamar',
+                  ),
+                  LiquidGlassTabBarItem(
+                    icon: Icons.people_outline_rounded,
+                    selectedIcon: Icons.people_rounded,
+                    label: 'Penghuni',
+                  ),
+                  LiquidGlassTabBarItem(
+                    icon: Icons.key_outlined,
+                    selectedIcon: Icons.key_rounded,
+                    label: 'Hunian',
+                  ),
+                  LiquidGlassTabBarItem(
+                    icon: Icons.account_balance_wallet_outlined,
+                    selectedIcon: Icons.account_balance_wallet_rounded,
+                    label: 'Keuangan',
+                  ),
+                ],
+              );
+            },
           ),
         ],
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(
-            top: BorderSide(color: Colors.black.withValues(alpha: 0.05)),
-          ),
-        ),
-        child: NavigationBar(
-          selectedIndex: _currentIndex,
-          onDestinationSelected: (index) => _openTab(index),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard_rounded),
-              label: 'Dashboard',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.bed_outlined),
-              selectedIcon: Icon(Icons.bed_rounded),
-              label: 'Kamar',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.people_outline_rounded),
-              selectedIcon: Icon(Icons.people_rounded),
-              label: 'Penghuni',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.key_outlined),
-              selectedIcon: Icon(Icons.key_rounded),
-              label: 'Hunian',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              selectedIcon: Icon(Icons.account_balance_wallet_rounded),
-              label: 'Keuangan',
-            ),
-          ],
-        ),
       ),
     );
   }

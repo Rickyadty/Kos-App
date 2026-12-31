@@ -23,7 +23,12 @@ void showAppToast(
         behavior: SnackBarBehavior.floating,
         backgroundColor: bg,
         elevation: 4,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        margin: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          kFloatingNavBottomClearance + MediaQuery.paddingOf(context).bottom,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         content: Row(
           children: [

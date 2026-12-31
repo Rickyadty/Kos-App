@@ -131,8 +131,14 @@ class _BillsTabViewState extends State<BillsTabView> {
                               onRefresh: vm.loadBills,
                               color: AppColors.jet,
                               child: ListView.separated(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                                padding: EdgeInsets.fromLTRB(
+                                  16,
+                                  8,
+                                  16,
+                                  kFloatingNavBottomClearance +
+                                      MediaQuery.paddingOf(context).bottom +
+                                      84,
+                                ),
                                 itemCount:
                                     vm.bills.length + (vm.hasMore ? 1 : 0),
                                 separatorBuilder: (_, _) =>

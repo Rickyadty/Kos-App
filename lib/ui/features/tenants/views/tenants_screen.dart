@@ -37,15 +37,19 @@ class _TenantsScreenState extends State<TenantsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showTenantFormSheet(
-          context: context,
-          viewModel: widget.viewModel,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: kFloatingNavBottomClearance + bottomPad),
+        child: FloatingActionButton.extended(
+          onPressed: () => showTenantFormSheet(
+            context: context,
+            viewModel: widget.viewModel,
+          ),
+          icon: const Icon(Icons.person_add_alt_1_rounded),
+          label: const Text('Tambah Penghuni'),
         ),
-        icon: const Icon(Icons.person_add_alt_1_rounded),
-        label: const Text('Tambah Penghuni'),
       ),
       body: ListenableBuilder(
         listenable: widget.viewModel,
@@ -136,8 +140,14 @@ class _TenantsScreenState extends State<TenantsScreen> {
                                 onRefresh: vm.loadTenants,
                                 color: AppColors.jet,
                                 child: ListView.separated(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                                  padding: EdgeInsets.fromLTRB(
+                                    16,
+                                    4,
+                                    16,
+                                    kFloatingNavBottomClearance +
+                                        bottomPad +
+                                        84,
+                                  ),
                                   itemCount: vm.tenants.length +
                                       (vm.hasMore ? 1 : 0),
                                   separatorBuilder: (_, _) =>

@@ -30,15 +30,19 @@ class _RentalsScreenState extends State<RentalsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showRentalCreateSheet(
-          context: context,
-          viewModel: widget.viewModel,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: kFloatingNavBottomClearance + bottomPad),
+        child: FloatingActionButton.extended(
+          onPressed: () => showRentalCreateSheet(
+            context: context,
+            viewModel: widget.viewModel,
+          ),
+          icon: const Icon(Icons.key_rounded),
+          label: const Text('Tambah Hunian'),
         ),
-        icon: const Icon(Icons.key_rounded),
-        label: const Text('Tambah Hunian'),
       ),
       body: ListenableBuilder(
         listenable: widget.viewModel,
@@ -94,8 +98,14 @@ class _RentalsScreenState extends State<RentalsScreen> {
                                 onRefresh: vm.loadRentals,
                                 color: AppColors.jet,
                                 child: ListView.separated(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                                  padding: EdgeInsets.fromLTRB(
+                                    16,
+                                    8,
+                                    16,
+                                    kFloatingNavBottomClearance +
+                                        bottomPad +
+                                        84,
+                                  ),
                                   itemCount: vm.rentals.length +
                                       (vm.hasMore ? 1 : 0),
                                   separatorBuilder: (_, _) =>

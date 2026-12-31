@@ -1,3 +1,4 @@
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -66,56 +67,100 @@ class FinanceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          if (activeSegment == 0) {
-            showGenerateBillsDialog(
-              context: context,
-              viewModel: billsViewModel,
-            );
-          } else {
-            _openCreatePayment(context);
-          }
-        },
-        icon: Icon(
-          activeSegment == 0 ? Icons.autorenew_rounded : Icons.add_rounded,
-        ),
-        label: Text(
-          activeSegment == 0 ? 'Generate Tagihan' : 'Catat Pembayaran',
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: kFloatingNavBottomClearance + bottomPad),
+        child: FloatingActionButton.extended(
+          onPressed: () {
+            if (activeSegment == 0) {
+              showGenerateBillsDialog(
+                context: context,
+                viewModel: billsViewModel,
+              );
+            } else {
+              _openCreatePayment(context);
+            }
+          },
+          icon: Icon(
+            activeSegment == 0 ? Icons.autorenew_rounded : Icons.add_rounded,
+          ),
+          label: Text(
+            activeSegment == 0 ? 'Generate Tagihan' : 'Catat Pembayaran',
+          ),
         ),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: Colors.black.withValues(alpha: 0.05),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+            child: LiquidGlassLens(
+              style: LiquidGlassStyle(
+                shape: const LiquidGlassShape(
+                  cornerStyle:
+                      LiquidGlassCornerStyle.continuousRoundedRectangle,
+                  cornerRadius: 100,
                 ),
+                specular: const LiquidGlassLight.specular(),
+                color: const Color(0xB8FFFFFF),
+                saturation: 1.4,
+                blur: 3.0,
+                refractionIndex: 1.12,
+                refractionWidth: 12,
+                shadow: const LiquidGlassShadow(blur: 18, opacity: 0.08),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _SegmentButton(
-                      label: 'Tagihan',
-                      selected: activeSegment == 0,
-                      onTap: () => onSegmentChanged(0),
-                    ),
-                  ),
-                  Expanded(
-                    child: _SegmentButton(
-                      label: 'Pembayaran',
-                      selected: activeSegment == 1,
-                      onTap: () => onSegmentChanged(1),
-                    ),
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final pillWidth = constraints.maxWidth / 2;
+                    return Stack(
+                      children: [
+                        AnimatedAlign(
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeOutCubic,
+                          alignment: activeSegment == 0
+                              ? Alignment.centerLeft
+                              : Alignment.centerRight,
+                          child: Container(
+                            width: pillWidth,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.jet,
+                              borderRadius: BorderRadius.circular(999),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.14),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _SegmentButton(
+                                label: 'Tagihan',
+                                selected: activeSegment == 0,
+                                onTap: () => onSegmentChanged(0),
+                              ),
+                            ),
+                            Expanded(
+                              child: _SegmentButton(
+                                label: 'Pembayaran',
+                                selected: activeSegment == 1,
+                                onTap: () => onSegmentChanged(1),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -163,22 +208,20 @@ class _SegmentButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.jet : Colors.transparent,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        height: 40,
+        child: Center(
+          child: AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 220),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : AppColors.slate600,
+              color: selected ? Colors.white : AppColors.slate700,
             ),
+            child: Text(label),
           ),
         ),
       ),
