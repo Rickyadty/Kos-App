@@ -30,9 +30,10 @@ class _RentalsScreenState extends State<RentalsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: p.canvas,
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: kFloatingNavBottomClearance + bottomPad),
         child: FloatingActionButton.extended(
@@ -96,7 +97,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                               )
                             : RefreshIndicator(
                                 onRefresh: vm.loadRentals,
-                                color: AppColors.jet,
+                                color: p.accent,
                                 child: ListView.separated(
                                   padding: EdgeInsets.fromLTRB(
                                     16,
@@ -177,6 +178,7 @@ class _RentalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return AppCard(
       onTap: onDetail,
       padding: const EdgeInsets.all(14),
@@ -192,24 +194,24 @@ class _RentalCard extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.slate100,
+                  color: p.surfaceMuted,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
                   children: [
                     Text(
                       rental.room?.nomorKamar ?? '-',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.jet,
+                        color: p.textPrimary,
                       ),
                     ),
                     Text(
                       'Lt. ${rental.room?.lantai ?? '-'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
-                        color: AppColors.slate500,
+                        color: p.textSecondary,
                       ),
                     ),
                   ],
@@ -224,17 +226,17 @@ class _RentalCard extends StatelessWidget {
                       rental.tenant?.name ?? '-',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.jet,
+                        color: p.textPrimary,
                       ),
                     ),
                     Text(
                       rental.tenant?.noHp ?? '-',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.slate500,
+                        color: p.textSecondary,
                       ),
                     ),
                   ],
@@ -249,17 +251,17 @@ class _RentalCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Masuk: ${formatDate(rental.tanggalMasuk)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: AppColors.slate600,
+                    color: p.textSecondary,
                   ),
                 ),
               ),
               Text(
                 'Keluar: ${rental.tanggalKeluar != null ? formatDate(rental.tanggalKeluar) : '—'}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: AppColors.slate500,
+                  color: p.textMuted,
                 ),
               ),
             ],
@@ -279,8 +281,8 @@ class _RentalCard extends StatelessWidget {
                 FilledButton.tonalIcon(
                   onPressed: onCheckout,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.amberBg,
-                    foregroundColor: AppColors.amberText,
+                    backgroundColor: p.amberBg,
+                    foregroundColor: p.amberText,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 8,

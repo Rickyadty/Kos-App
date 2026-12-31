@@ -131,6 +131,7 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -151,10 +152,10 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
                     Expanded(
                       child: Text(
                         _isEdit ? 'Edit Penghuni' : 'Tambah Penghuni',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.jet,
+                          color: p.textPrimary,
                         ),
                       ),
                     ),
@@ -178,13 +179,13 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
                           margin: const EdgeInsets.only(bottom: 14),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppColors.roseBg,
+                            color: p.roseBg,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Text(
                             _generalError!,
-                            style: const TextStyle(
-                              color: AppColors.roseText,
+                            style: TextStyle(
+                              color: p.roseText,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -326,12 +327,12 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
                       child: FilledButton(
                         onPressed: _saving ? null : _submit,
                         child: _saving
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: p.onAccent,
                                 ),
                               )
                             : Text(

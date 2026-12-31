@@ -68,9 +68,11 @@ class FinanceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+    final isDark = context.isDark;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: p.canvas,
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: kFloatingNavBottomClearance + bottomPad),
         child: AnimatedSwitcher(
@@ -117,12 +119,17 @@ class FinanceScreen extends StatelessWidget {
                   cornerRadius: 100,
                 ),
                 specular: const LiquidGlassLight.specular(),
-                color: const Color(0xB8FFFFFF),
-                saturation: 1.4,
+                color: isDark
+                    ? const Color(0xA618181C)
+                    : const Color(0xB8FFFFFF),
+                saturation: isDark ? 1.3 : 1.4,
                 blur: 3.0,
                 refractionIndex: 1.12,
                 refractionWidth: 12,
-                shadow: const LiquidGlassShadow(blur: 18, opacity: 0.08),
+                shadow: LiquidGlassShadow(
+                  blur: 18,
+                  opacity: isDark ? 0.3 : 0.08,
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(4),
@@ -141,11 +148,12 @@ class FinanceScreen extends StatelessWidget {
                             width: pillWidth,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: AppColors.jet,
+                              color: p.accent,
                               borderRadius: BorderRadius.circular(999),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.14),
+                                  color: Colors.black
+                                      .withValues(alpha: isDark ? 0.3 : 0.14),
                                   blurRadius: 10,
                                   offset: const Offset(0, 3),
                                 ),
@@ -222,6 +230,7 @@ class _SegmentButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -233,7 +242,7 @@ class _SegmentButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : AppColors.slate700,
+              color: selected ? p.onAccent : p.textSecondary,
             ),
             child: Text(label),
           ),

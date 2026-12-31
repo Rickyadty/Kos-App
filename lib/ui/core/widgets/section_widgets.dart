@@ -16,22 +16,23 @@ class InfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.slate50,
+        color: p.surfaceSubtle,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.03)),
+        border: Border.all(color: p.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: AppColors.slate400,
+              color: p.textMuted,
             ),
           ),
           const SizedBox(height: 3),
@@ -40,7 +41,7 @@ class InfoTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
-              color: valueColor ?? AppColors.jet,
+              color: valueColor ?? p.textPrimary,
             ),
           ),
         ],
@@ -65,8 +66,9 @@ class FilterPillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Material(
-      color: selected ? AppColors.jet : Colors.white,
+      color: selected ? p.accent : p.surface,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -76,9 +78,7 @@ class FilterPillChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected
-                  ? AppColors.jet
-                  : Colors.black.withValues(alpha: 0.06),
+              color: selected ? p.accent : p.border,
             ),
           ),
           child: Row(
@@ -88,7 +88,7 @@ class FilterPillChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 14,
-                  color: selected ? Colors.white : AppColors.slate600,
+                  color: selected ? p.onAccent : p.textSecondary,
                 ),
                 const SizedBox(width: 5),
               ],
@@ -97,7 +97,7 @@ class FilterPillChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : AppColors.slate700,
+                  color: selected ? p.onAccent : p.textSecondary,
                 ),
               ),
             ],
@@ -119,7 +119,7 @@ class SheetDragHandle extends StatelessWidget {
         width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color: AppColors.slate300,
+          color: context.isDark ? AppColors.slate600 : AppColors.slate300,
           borderRadius: BorderRadius.circular(999),
         ),
       ),

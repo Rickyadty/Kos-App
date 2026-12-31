@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/theme/theme_controller.dart';
 import 'data/services/auth_service.dart';
 import 'data/services/bill_service.dart';
 import 'data/services/dashboard_service.dart';
@@ -24,17 +25,20 @@ class KosApp extends StatefulWidget {
     super.key,
     this.authViewModelOverride,
     this.supabaseClientOverride,
+    this.themeController,
   });
 
   /// Optional overrides used by widget tests.
   final AuthViewModel? authViewModelOverride;
   final SupabaseClient? supabaseClientOverride;
+  final ThemeController? themeController;
 
   @override
   State<KosApp> createState() => _KosAppState();
 }
 
 class _KosAppState extends State<KosApp> {
+  late final ThemeController _themeController;
   late final AuthViewModel _authViewModel;
   late final DashboardViewModel _dashboardViewModel;
   late final RoomsViewModel _roomsViewModel;
@@ -46,6 +50,8 @@ class _KosAppState extends State<KosApp> {
   @override
   void initState() {
     super.initState();
+
+    _themeController = widget.themeController ?? ThemeController();
 
     final client = widget.supabaseClientOverride ??
         (widget.authViewModelOverride != null
@@ -89,6 +95,9 @@ class _KosAppState extends State<KosApp> {
 
   @override
   void dispose() {
+    if (widget.themeController == null) {
+      _themeController.dispose();
+    }
     if (widget.authViewModelOverride == null) {
       _authViewModel.dispose();
     }
@@ -103,49 +112,58 @@ class _KosAppState extends State<KosApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Kos Ricky',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: ListenableBuilder(
-        listenable: _authViewModel,
-        builder: (context, _) {
-          final Widget screen;
-          if (_authViewModel.isInitializing) {
-            screen = const _SplashScreen(key: ValueKey('splash'));
-          } else if (!_authViewModel.isAuthenticated) {
-            screen = LoginScreen(
-              key: const ValueKey('login'),
-              viewModel: _authViewModel,
-            );
-          } else {
-            screen = MainShell(
-              key: const ValueKey('main'),
-              authViewModel: _authViewModel,
-              dashboardViewModel: _dashboardViewModel,
-              roomsViewModel: _roomsViewModel,
-              tenantsViewModel: _tenantsViewModel,
-              rentalsViewModel: _rentalsViewModel,
-              billsViewModel: _billsViewModel,
-              paymentsViewModel: _paymentsViewModel,
-            );
-          }
+    return ListenableBuilder(
+      listenable: _themeController,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Kos Ricky',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: _themeController.themeMode,
+          home: ListenableBuilder(
+            listenable: _authViewModel,
+            builder: (context, _) {
+              final Widget screen;
+              if (_authViewModel.isInitializing) {
+                screen = const _SplashScreen(key: ValueKey('splash'));
+              } else if (!_authViewModel.isAuthenticated) {
+                screen = LoginScreen(
+                  key: const ValueKey('login'),
+                  viewModel: _authViewModel,
+                );
+              } else {
+                screen = MainShell(
+                  key: const ValueKey('main'),
+                  themeController: _themeController,
+                  authViewModel: _authViewModel,
+                  dashboardViewModel: _dashboardViewModel,
+                  roomsViewModel: _roomsViewModel,
+                  tenantsViewModel: _tenantsViewModel,
+                  rentalsViewModel: _rentalsViewModel,
+                  billsViewModel: _billsViewModel,
+                  paymentsViewModel: _paymentsViewModel,
+                );
+              }
 
-          return AnimatedSwitcher(
-            duration: const Duration(milliseconds: 380),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.97, end: 1.0).animate(animation),
-                child: child,
-              ),
-            ),
-            child: screen,
-          );
-        },
-      ),
+              return AnimatedSwitcher(
+                duration: const Duration(milliseconds: 380),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale:
+                        Tween<double>(begin: 0.97, end: 1.0).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: screen,
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

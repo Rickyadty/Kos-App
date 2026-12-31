@@ -1,6 +1,7 @@
 import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/theme_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/animated_tab_stack.dart';
 import '../../core/widgets/confirm_dialog.dart';
@@ -8,6 +9,7 @@ import '../../core/widgets/section_widgets.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../core/widgets/toast_helper.dart';
 import '../auth/view_models/auth_view_model.dart';
+import '../auth/views/account_sheets.dart';
 import '../bills/view_models/bills_view_model.dart';
 import '../bills/views/bill_sheets.dart';
 import '../dashboard/view_models/dashboard_view_model.dart';
@@ -25,6 +27,7 @@ import '../tenants/views/tenants_screen.dart';
 class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
+    required this.themeController,
     required this.authViewModel,
     required this.dashboardViewModel,
     required this.roomsViewModel,
@@ -34,6 +37,7 @@ class MainShell extends StatefulWidget {
     required this.paymentsViewModel,
   });
 
+  final ThemeController themeController;
   final AuthViewModel authViewModel;
   final DashboardViewModel dashboardViewModel;
   final RoomsViewModel roomsViewModel;
@@ -108,117 +112,203 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _showProfileSheet() {
-    final user = widget.authViewModel.user;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SheetDragHandle(),
-              const SizedBox(height: 8),
-              Row(
+        return ListenableBuilder(
+          listenable: Listenable.merge([
+            widget.authViewModel,
+            widget.themeController,
+          ]),
+          builder: (context, _) {
+            final p = context.palette;
+            final user = widget.authViewModel.user;
+            final initial = (user?.name.isNotEmpty ?? false)
+                ? user!.name[0].toUpperCase()
+                : 'A';
+
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: AppColors.jet,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Center(
-                      child: Text(
-                        (user?.name.isNotEmpty ?? false)
-                            ? user!.name[0].toUpperCase()
-                            : 'A',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
+                  const SheetDragHandle(),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: p.accent,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Center(
+                          child: Text(
+                            initial,
+                            style: TextStyle(
+                              color: p.onAccent,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user?.name ?? 'Administrator',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: p.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              user?.email ?? '-',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: p.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            StatusBadge(status: user?.role ?? 'admin'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'TEMA APLIKASI',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: p.textMuted,
+                      letterSpacing: 0.6,
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user?.name ?? 'Administrator',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.jet,
-                          ),
-                        ),
-                        Text(
-                          user?.email ?? '-',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: AppColors.slate500,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        StatusBadge(status: user?.role ?? 'admin'),
-                      ],
+                  const SizedBox(height: 8),
+                  SegmentedButton<ThemeMode>(
+                    segments: const [
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        icon: Icon(Icons.brightness_auto_rounded, size: 16),
+                        label: Text('Sistem'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.light,
+                        icon: Icon(Icons.light_mode_rounded, size: 16),
+                        label: Text('Terang'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.dark,
+                        icon: Icon(Icons.dark_mode_rounded, size: 16),
+                        label: Text('Gelap'),
+                      ),
+                    ],
+                    selected: {widget.themeController.themeMode},
+                    onSelectionChanged: (selection) {
+                      if (selection.isNotEmpty) {
+                        widget.themeController.setThemeMode(selection.first);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  const Divider(),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.edit_outlined),
+                    title: const Text(
+                      'Edit Profil',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
+                    subtitle: Text(
+                      'Ubah nama tampilan akun',
+                      style: TextStyle(fontSize: 11.5, color: p.textMuted),
+                    ),
+                    onTap: () {
+                      Navigator.of(ctx).pop();
+                      showEditProfileSheet(
+                        context: this.context,
+                        viewModel: widget.authViewModel,
+                      );
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.lock_reset_rounded),
+                    title: const Text(
+                      'Ubah Password',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      'Perbarui password akun Supabase',
+                      style: TextStyle(fontSize: 11.5, color: p.textMuted),
+                    ),
+                    onTap: () {
+                      Navigator.of(ctx).pop();
+                      showChangePasswordSheet(
+                        context: this.context,
+                        viewModel: widget.authViewModel,
+                      );
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.cloud_done_outlined),
+                    title: const Text(
+                      'Database',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      'Supabase Cloud (kos-ricky)',
+                      style: TextStyle(fontSize: 11.5, color: p.textMuted),
+                    ),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(
+                      Icons.logout_rounded,
+                      color: AppColors.rose,
+                    ),
+                    title: const Text(
+                      'Keluar / Logout',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.rose,
+                      ),
+                    ),
+                    onTap: () async {
+                      Navigator.of(ctx).pop();
+                      final ok = await showConfirmDialog(
+                        context: this.context,
+                        title: 'Konfirmasi Logout',
+                        message:
+                            'Apakah Anda yakin ingin keluar dari Kos Ricky?',
+                        confirmText: 'Ya, Logout',
+                        variant: ConfirmVariant.danger,
+                      );
+                      if (!ok || !mounted) return;
+                      await widget.authViewModel.logout();
+                      if (!mounted) return;
+                      showAppToast(
+                        this.context,
+                        'Logout berhasil. Sampai jumpa!',
+                        type: ToastType.success,
+                      );
+                    },
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
-              const Divider(),
-              const ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.cloud_done_outlined),
-                title: Text(
-                  'Database',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  'Supabase Cloud (kos-ricky)',
-                  style: TextStyle(fontSize: 11.5),
-                ),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(
-                  Icons.logout_rounded,
-                  color: AppColors.rose,
-                ),
-                title: const Text(
-                  'Keluar / Logout',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.rose,
-                  ),
-                ),
-                onTap: () async {
-                  Navigator.of(ctx).pop();
-                  final ok = await showConfirmDialog(
-                    context: context,
-                    title: 'Konfirmasi Logout',
-                    message:
-                        'Apakah Anda yakin ingin keluar dari Kos Ricky?',
-                    confirmText: 'Ya, Logout',
-                    variant: ConfirmVariant.danger,
-                  );
-                  if (!ok || !mounted) return;
-                  await widget.authViewModel.logout();
-                  if (!mounted) return;
-                  showAppToast(
-                    context,
-                    'Logout berhasil. Sampai jumpa!',
-                    type: ToastType.success,
-                  );
-                },
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -226,9 +316,8 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final userInitial = (widget.authViewModel.user?.name.isNotEmpty ?? false)
-        ? widget.authViewModel.user!.name[0].toUpperCase()
-        : 'A';
+    final p = context.palette;
+    final isDark = context.isDark;
 
     return Scaffold(
       appBar: AppBar(
@@ -264,12 +353,12 @@ class _MainShellState extends State<MainShell> {
             children: [
               Text(_titles[_currentIndex]),
               if (_currentIndex == 0)
-                const Text(
+                Text(
                   'Manajemen Kos',
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.slate500,
+                    color: p.textSecondary,
                   ),
                 ),
             ],
@@ -278,27 +367,37 @@ class _MainShellState extends State<MainShell> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: GestureDetector(
-              onTap: _showProfileSheet,
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: AppColors.jet,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child: Center(
-                  child: Text(
-                    userInitial,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+            child: ListenableBuilder(
+              listenable: widget.authViewModel,
+              builder: (context, _) {
+                final name = widget.authViewModel.user?.name ?? '';
+                final initial = name.isNotEmpty ? name[0].toUpperCase() : 'A';
+                return GestureDetector(
+                  onTap: _showProfileSheet,
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: p.accent,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isDark ? p.surfaceMuted : Colors.white,
+                        width: 2,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        initial,
+                        style: TextStyle(
+                          color: p.onAccent,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -340,17 +439,33 @@ class _MainShellState extends State<MainShell> {
                 height: 64,
                 margin: const EdgeInsets.only(bottom: 12),
                 itemPadding: 5,
-                style: LiquidGlassTabBar.defaultStyle.copyWith(
-                  color: const Color(0xB8FFFFFF),
-                  blur: 3.0,
-                  saturation: 1.6,
-                  refractionIndex: 1.18,
-                  refractionWidth: 16,
-                  shadow: const LiquidGlassShadow(blur: 24, opacity: 0.14),
-                ),
-                itemStyle: const LiquidGlassTabItemStyle(
-                  selectedColor: AppColors.jet,
-                  unselectedColor: AppColors.slate600,
+                style: isDark
+                    ? LiquidGlassTabBar.defaultDarkStyle.copyWith(
+                        color: const Color(0xA618181C),
+                        blur: 3.0,
+                        saturation: 1.4,
+                        refractionIndex: 1.18,
+                        refractionWidth: 16,
+                        shadow: const LiquidGlassShadow(
+                          blur: 24,
+                          opacity: 0.35,
+                        ),
+                      )
+                    : LiquidGlassTabBar.defaultStyle.copyWith(
+                        color: const Color(0xB8FFFFFF),
+                        blur: 3.0,
+                        saturation: 1.6,
+                        refractionIndex: 1.18,
+                        refractionWidth: 16,
+                        shadow: const LiquidGlassShadow(
+                          blur: 24,
+                          opacity: 0.14,
+                        ),
+                      ),
+                itemStyle: LiquidGlassTabItemStyle(
+                  selectedColor: isDark ? Colors.white : AppColors.jet,
+                  unselectedColor:
+                      isDark ? AppColors.slate400 : AppColors.slate600,
                   iconSize: 22,
                   underGlassIconSize: 24,
                   labelFontSize: 10,
@@ -359,11 +474,13 @@ class _MainShellState extends State<MainShell> {
                   selectedFontWeight: FontWeight.w700,
                   unselectedFontWeight: FontWeight.w600,
                 ),
-                pillStyle: const LiquidGlassTabPillStyle(
+                pillStyle: LiquidGlassTabPillStyle(
                   mode: LiquidGlassPillMode.impellerOnly,
                   animated: true,
                   confineToBar: true,
-                  color: Color(0x220F0F11),
+                  color: isDark
+                      ? const Color(0x28FFFFFF)
+                      : const Color(0x220F0F11),
                   growHeight: 6,
                   growWidth: 10,
                   refractionIndex: 1.02,

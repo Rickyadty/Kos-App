@@ -37,9 +37,10 @@ class _TenantsScreenState extends State<TenantsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: p.canvas,
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: kFloatingNavBottomClearance + bottomPad),
         child: FloatingActionButton.extended(
@@ -138,7 +139,7 @@ class _TenantsScreenState extends State<TenantsScreen> {
                               )
                             : RefreshIndicator(
                                 onRefresh: vm.loadTenants,
-                                color: AppColors.jet,
+                                color: p.accent,
                                 child: ListView.separated(
                                   padding: EdgeInsets.fromLTRB(
                                     16,
@@ -213,6 +214,7 @@ class _TenantCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final initial =
         tenant.name.isNotEmpty ? tenant.name[0].toUpperCase() : '?';
 
@@ -226,14 +228,14 @@ class _TenantCard extends StatelessWidget {
             width: 46,
             height: 46,
             decoration: BoxDecoration(
-              color: AppColors.jet,
+              color: p.accent,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Center(
               child: Text(
                 initial,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.onAccent,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -249,10 +251,10 @@ class _TenantCard extends StatelessWidget {
                   tenant.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.jet,
+                    color: p.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -260,18 +262,18 @@ class _TenantCard extends StatelessWidget {
                   '${tenant.noHp}${tenant.pekerjaan != null ? ' · ${tenant.pekerjaan}' : ''}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.slate500,
+                    color: p.textSecondary,
                   ),
                 ),
                 if (tenant.noIdentitas != null &&
                     tenant.noIdentitas!.isNotEmpty)
                   Text(
                     'NIK: ${tenant.noIdentitas}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.slate400,
+                      color: p.textMuted,
                     ),
                   ),
               ],
@@ -283,10 +285,10 @@ class _TenantCard extends StatelessWidget {
             children: [
               StatusBadge(status: tenant.status),
               const SizedBox(height: 6),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color: AppColors.slate400,
+                color: p.textMuted,
               ),
             ],
           ),

@@ -42,23 +42,27 @@ class _ConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (accentBg, accentColor, btnColor, icon) = switch (variant) {
+    final p = context.palette;
+    final (accentBg, accentColor, btnColor, btnFg, icon) = switch (variant) {
       ConfirmVariant.danger => (
-          AppColors.roseBg,
+          p.roseBg,
+          p.roseText,
           AppColors.rose,
-          AppColors.rose,
+          Colors.white,
           Icons.delete_outline_rounded,
         ),
       ConfirmVariant.success => (
-          AppColors.emeraldBg,
-          AppColors.emeraldText,
+          p.emeraldBg,
+          p.emeraldText,
           AppColors.emerald,
+          Colors.white,
           Icons.check_circle_outline_rounded,
         ),
       ConfirmVariant.primary => (
-          AppColors.slate100,
-          AppColors.jet,
-          AppColors.jet,
+          p.surfaceMuted,
+          p.textPrimary,
+          p.accent,
+          p.onAccent,
           Icons.info_outline_rounded,
         ),
     };
@@ -82,19 +86,19 @@ class _ConfirmDialog extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: AppColors.jet,
+              color: p.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
-              color: AppColors.slate600,
+              color: p.textSecondary,
               height: 1.4,
             ),
           ),
@@ -113,7 +117,10 @@ class _ConfirmDialog extends StatelessWidget {
             Expanded(
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                style: FilledButton.styleFrom(backgroundColor: btnColor),
+                style: FilledButton.styleFrom(
+                  backgroundColor: btnColor,
+                  foregroundColor: btnFg,
+                ),
                 child: Text(confirmText),
               ),
             ),

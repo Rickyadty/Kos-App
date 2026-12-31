@@ -106,4 +106,49 @@ class AuthService {
       throw ApiException.fromSupabase(e);
     }
   }
+
+  Future<UserModel> updateProfileName({required String name}) async {
+    final user = client.auth.currentUser;
+    if (user == null) {
+      throw const ApiException(message: 'Sesi login tidak valid.');
+    }
+
+    try {
+      final trimmed = name.trim();
+      await client
+          .from('profiles')
+          .update({'name': trimmed})
+          .eq('id', user.id);
+
+      await client.auth.updateUser(
+        UserAttributes(data: {'name': trimmed}),
+      );
+
+      final updated = await getCurrentUserProfile();
+      if (updated == null) {
+        throw const ApiException(message: 'Gagal memuat ulang profil.');
+      }
+      return updated;
+    } catch (e) {
+      throw ApiException.fromSupabase(e);
+    }
+  }
+
+  Future<void> changePassword({required String newPassword}) async {
+    try {
+      await client.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+    } catch (e) {
+      throw ApiException.fromSupabase(e);
+    }
+  }
+
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    try {
+      await client.auth.resetPasswordForEmail(email.trim());
+    } catch (e) {
+      throw ApiException.fromSupabase(e);
+    }
+  }
 }

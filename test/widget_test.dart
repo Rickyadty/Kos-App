@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kos_app/app.dart';
+import 'package:kos_app/core/theme/theme_controller.dart';
 import 'package:kos_app/core/utils/formatters.dart';
 import 'package:kos_app/data/models/dashboard_model.dart';
 import 'package:kos_app/data/models/payment_model.dart';
@@ -7,9 +8,11 @@ import 'package:kos_app/data/models/room_bill_model.dart';
 import 'package:kos_app/data/models/room_model.dart';
 import 'package:kos_app/data/models/user_model.dart';
 import 'package:kos_app/data/services/auth_service.dart';
+import 'package:kos_app/ui/core/theme/app_theme.dart';
 import 'package:kos_app/ui/core/widgets/animated_tab_stack.dart';
 import 'package:kos_app/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _UnauthenticatedAuthViewModel extends AuthViewModel {
@@ -243,5 +246,59 @@ void main() {
 
     expect(find.text('Tab Satu'), findsNothing);
     expect(find.text('Tab Dua'), findsOneWidget);
+  });
+
+  group('Theme & Account UI', () {
+    test('ThemeController persists ThemeMode changes', () async {
+      SharedPreferences.setMockInitialValues({});
+      final controller = ThemeController();
+      await controller.init();
+      expect(controller.themeMode, ThemeMode.system);
+
+      await controller.setThemeMode(ThemeMode.dark);
+      expect(controller.themeMode, ThemeMode.dark);
+
+      final reloaded = ThemeController();
+      await reloaded.init();
+      expect(reloaded.themeMode, ThemeMode.dark);
+
+      await reloaded.setThemeMode(ThemeMode.light);
+      expect(reloaded.themeMode, ThemeMode.light);
+      controller.dispose();
+      reloaded.dispose();
+    });
+
+    test('AppTheme light and dark themes both provide AppPalette', () {
+      expect(AppTheme.lightTheme.extension<AppPalette>(), isNotNull);
+      expect(AppTheme.darkTheme.extension<AppPalette>(), isNotNull);
+      expect(
+        AppTheme.lightTheme.extension<AppPalette>()!.canvas,
+        isNot(AppTheme.darkTheme.extension<AppPalette>()!.canvas),
+      );
+    });
+
+    testWidgets('LoginScreen shows Lupa password? and opens Reset Password dialog',
+        (tester) async {
+      final client = SupabaseClient(
+        'https://example.supabase.co',
+        'dummy-key',
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+      final vm = _UnauthenticatedAuthViewModel(client);
+      addTearDown(() {
+        vm.dispose();
+        client.dispose();
+      });
+
+      await tester.pumpWidget(KosApp(authViewModelOverride: vm));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lupa password?'), findsOneWidget);
+      await tester.tap(find.text('Lupa password?'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reset Password'), findsOneWidget);
+      expect(find.text('Kirim Link'), findsOneWidget);
+    });
   });
 }

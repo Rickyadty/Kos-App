@@ -41,6 +41,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: widget.viewModel,
       builder: (context, _) {
@@ -60,7 +61,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
         return RefreshIndicator(
           onRefresh: vm.loadDashboard,
-          color: AppColors.jet,
+          color: p.accent,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
               16,
@@ -229,6 +230,7 @@ class _OccupancyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final terisiFlex = vm.totalKamar > 0 ? vm.kamarTerisi : 0;
     final kosongFlex = vm.totalKamar > 0 ? vm.kamarKosong : 1;
 
@@ -242,12 +244,12 @@ class _OccupancyCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Kamar Terisi',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.slate500,
+                        color: p.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -256,18 +258,18 @@ class _OccupancyCard extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: '${vm.kamarTerisi} ',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.jet,
+                              color: p.textPrimary,
                             ),
                           ),
                           TextSpan(
                             text: '/ ${vm.totalKamar} Kamar',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.slate400,
+                              color: p.textMuted,
                             ),
                           ),
                         ],
@@ -280,12 +282,12 @@ class _OccupancyCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Kamar Kosong',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.slate500,
+                        color: p.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -294,18 +296,20 @@ class _OccupancyCard extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: '${vm.kamarKosong} ',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.sand500,
+                              color: context.isDark
+                                  ? AppColors.sand300
+                                  : AppColors.sand500,
                             ),
                           ),
-                          const TextSpan(
+                          TextSpan(
                             text: 'Siap',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.slate400,
+                              color: p.textMuted,
                             ),
                           ),
                         ],
@@ -321,13 +325,13 @@ class _OccupancyCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             child: Container(
               height: 12,
-              color: AppColors.slate100,
+              color: p.surfaceMuted,
               child: Row(
                 children: [
                   if (terisiFlex > 0)
                     Expanded(
                       flex: terisiFlex,
-                      child: Container(color: AppColors.jet),
+                      child: Container(color: p.accent),
                     ),
                   if (kosongFlex > 0)
                     Expanded(
@@ -335,7 +339,7 @@ class _OccupancyCard extends StatelessWidget {
                       child: Container(
                         color: vm.totalKamar > 0
                             ? AppColors.sand300
-                            : AppColors.slate200,
+                            : p.surfaceMuted,
                       ),
                     ),
                 ],
@@ -365,6 +369,7 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.all(16),
@@ -376,24 +381,24 @@ class _MetricCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.slate500,
+                    color: p.textSecondary,
                   ),
                 ),
               ),
               Container(
                 width: 28,
                 height: 28,
-                decoration: const BoxDecoration(
-                  color: AppColors.slate100,
+                decoration: BoxDecoration(
+                  color: p.surfaceMuted,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.north_east_rounded,
                   size: 14,
-                  color: AppColors.slate700,
+                  color: p.textSecondary,
                 ),
               ),
             ],
@@ -404,10 +409,10 @@ class _MetricCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: AppColors.jet,
+                color: p.textPrimary,
                 letterSpacing: -0.4,
               ),
             ),
@@ -419,9 +424,9 @@ class _MetricCard extends StatelessWidget {
             children: [
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppColors.slate400,
+                  color: p.textMuted,
                 ),
               ),
               Row(
@@ -432,7 +437,7 @@ class _MetricCard extends StatelessWidget {
                     width: 3,
                     height: 18 * h,
                     decoration: BoxDecoration(
-                      color: h >= 0.7 ? AppColors.jet : AppColors.slate300,
+                      color: h >= 0.7 ? p.accent : p.textMuted,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   );
@@ -457,31 +462,32 @@ class _BillsSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return AppCard(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Ringkasan Tagihan',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.slate500,
+              color: p.textSecondary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             '${vm.totalTagihan} Tagihan',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: AppColors.jet,
+              color: p.textPrimary,
             ),
           ),
-          const Text(
+          Text(
             'Lunas vs Belum Bayar',
-            style: TextStyle(fontSize: 11.5, color: AppColors.slate400),
+            style: TextStyle(fontSize: 11.5, color: p.textMuted),
           ),
           const SizedBox(height: 14),
           _BillProgressRow(
@@ -503,8 +509,8 @@ class _BillsSummaryCard extends StatelessWidget {
           InkWell(
             onTap: onViewBills,
             borderRadius: BorderRadius.circular(10),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -513,14 +519,14 @@ class _BillsSummaryCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.jet,
+                      color: p.textPrimary,
                     ),
                   ),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   Icon(
                     Icons.arrow_forward_rounded,
                     size: 14,
-                    color: AppColors.jet,
+                    color: p.textPrimary,
                   ),
                 ],
               ),
@@ -547,16 +553,17 @@ class _BillProgressRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Row(
       children: [
         SizedBox(
           width: 78,
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.slate600,
+              color: p.textSecondary,
             ),
           ),
         ),
@@ -565,7 +572,7 @@ class _BillProgressRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             child: Container(
               height: 22,
-              color: AppColors.slate100,
+              color: p.surfaceMuted,
               child: FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: (pct / 100).clamp(0.0, 1.0),
@@ -594,10 +601,10 @@ class _BillProgressRow extends StatelessWidget {
           child: Text(
             '$pct%',
             textAlign: TextAlign.right,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: AppColors.slate500,
+              color: p.textSecondary,
             ),
           ),
         ),
@@ -617,6 +624,7 @@ class _ShowcaseRoomsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return AppCard(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -625,7 +633,7 @@ class _ShowcaseRoomsCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -633,12 +641,12 @@ class _ShowcaseRoomsCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.jet,
+                      color: p.textPrimary,
                     ),
                   ),
                   Text(
                     'Ringkasan beberapa unit kamar kos',
-                    style: TextStyle(fontSize: 11.5, color: AppColors.slate400),
+                    style: TextStyle(fontSize: 11.5, color: p.textMuted),
                   ),
                 ],
               ),
@@ -646,24 +654,24 @@ class _ShowcaseRoomsCard extends StatelessWidget {
                 onPressed: onViewAll,
                 tooltip: 'Lihat Semua Kamar',
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.slate100,
+                  backgroundColor: p.surfaceMuted,
                 ),
-                icon: const Icon(
+                icon: Icon(
                   Icons.open_in_full_rounded,
                   size: 16,
-                  color: AppColors.slate700,
+                  color: p.textSecondary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           if (rooms.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
               child: Center(
                 child: Text(
                   'Belum ada data kamar.',
-                  style: TextStyle(fontSize: 13, color: AppColors.slate400),
+                  style: TextStyle(fontSize: 13, color: p.textMuted),
                 ),
               ),
             )
@@ -685,11 +693,9 @@ class _ShowcaseRoomsCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: p.surfaceSubtle,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: Colors.black.withValues(alpha: 0.06),
-                          ),
+                          border: Border.all(color: p.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -705,10 +711,10 @@ class _ShowcaseRoomsCard extends StatelessWidget {
                                         imgUrl,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, _, _) =>
-                                            _roomPlaceholder(),
+                                            _roomPlaceholder(p),
                                       )
                                     else
-                                      _roomPlaceholder(),
+                                      _roomPlaceholder(p),
                                     Positioned(
                                       top: 6,
                                       right: 6,
@@ -749,17 +755,17 @@ class _ShowcaseRoomsCard extends StatelessWidget {
                               'Kamar ${room.nomorKamar}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.jet,
+                                color: p.textPrimary,
                               ),
                             ),
                             Text(
                               '${room.jumlahPenghuniAktif} / ${room.kapasitas} penghuni',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.slate400,
+                                color: p.textMuted,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -771,18 +777,18 @@ class _ShowcaseRoomsCard extends StatelessWidget {
                                     formatCurrency(room.hargaBulanan),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.jet,
+                                      color: p.textPrimary,
                                     ),
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   '/ bln',
                                   style: TextStyle(
                                     fontSize: 10,
-                                    color: AppColors.slate400,
+                                    color: p.textMuted,
                                   ),
                                 ),
                               ],
@@ -800,13 +806,13 @@ class _ShowcaseRoomsCard extends StatelessWidget {
     );
   }
 
-  Widget _roomPlaceholder() {
+  Widget _roomPlaceholder(AppPalette p) {
     return Container(
-      color: AppColors.slate100,
-      child: const Center(
+      color: p.surfaceMuted,
+      child: Center(
         child: Icon(
           Icons.bed_rounded,
-          color: AppColors.slate400,
+          color: p.textMuted,
           size: 30,
         ),
       ),
@@ -827,6 +833,7 @@ class _ActivitySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final activities = vm.filteredActivities;
 
     return AppCard(
@@ -837,20 +844,20 @@ class _ActivitySection extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Aktivitas Terbaru',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.jet,
+                  color: p.textPrimary,
                 ),
               ),
               IconButton(
                 onPressed: onNavigateToBills,
                 tooltip: 'Buka Tagihan',
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.jet,
-                  foregroundColor: Colors.white,
+                  backgroundColor: p.accent,
+                  foregroundColor: p.onAccent,
                   minimumSize: const Size(32, 32),
                   padding: EdgeInsets.zero,
                 ),
@@ -902,12 +909,12 @@ class _ActivitySection extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           if (activities.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
                   'Tidak ada data yang sesuai filter.',
-                  style: TextStyle(fontSize: 13, color: AppColors.slate400),
+                  style: TextStyle(fontSize: 13, color: p.textMuted),
                 ),
               ),
             )
@@ -931,8 +938,8 @@ class _ActivitySection extends StatelessWidget {
                           height: 40,
                           decoration: BoxDecoration(
                             color: item.status == 'lunas'
-                                ? AppColors.emeraldBg
-                                : AppColors.sand100,
+                                ? p.emeraldBg
+                                : p.amberBg,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(
@@ -940,8 +947,8 @@ class _ActivitySection extends StatelessWidget {
                                 ? Icons.check_rounded
                                 : Icons.receipt_long_rounded,
                             color: item.status == 'lunas'
-                                ? AppColors.emeraldText
-                                : AppColors.sand500,
+                                ? p.emeraldText
+                                : p.amberText,
                             size: 20,
                           ),
                         ),
@@ -952,26 +959,26 @@ class _ActivitySection extends StatelessWidget {
                             children: [
                               Text(
                                 'Kamar ${item.kamar ?? '-'}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.jet,
+                                  color: p.textPrimary,
                                 ),
                               ),
                               Text(
                                 '${formatPeriode(item.periode)}${item.tenantName != null ? ' · ${item.tenantName}' : ''}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
-                                  color: AppColors.slate500,
+                                  color: p.textSecondary,
                                 ),
                               ),
                               Text(
                                 formatDate(item.tanggal),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10.5,
-                                  color: AppColors.slate400,
+                                  color: p.textMuted,
                                 ),
                               ),
                             ],
@@ -983,10 +990,10 @@ class _ActivitySection extends StatelessWidget {
                           children: [
                             Text(
                               formatCurrency(item.jumlah),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.jet,
+                                color: p.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -1018,21 +1025,23 @@ class _MiniDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.slate50,
+        color: p.surfaceSubtle,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        border: Border.all(color: p.border),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
           isDense: true,
-          style: const TextStyle(
+          dropdownColor: p.surface,
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: AppColors.slate700,
+            color: p.textSecondary,
           ),
           items: items,
           onChanged: onChanged,

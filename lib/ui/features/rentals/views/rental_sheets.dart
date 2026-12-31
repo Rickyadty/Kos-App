@@ -81,13 +81,14 @@ class _CheckoutDialogState extends State<_CheckoutDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return AlertDialog(
-      title: const Text(
+      title: Text(
         'Proses Checkout',
         style: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w800,
-          color: AppColors.jet,
+          color: p.textPrimary,
         ),
       ),
       content: Column(
@@ -97,25 +98,25 @@ class _CheckoutDialogState extends State<_CheckoutDialog> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.amberBg,
+              color: p.amberBg,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
               'Checkout ${widget.rental.tenant?.name ?? '-'} dari Kamar ${widget.rental.room?.nomorKamar ?? '-'}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.amberText,
+                color: p.amberText,
               ),
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Tanggal Keluar',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.slate600,
+              color: p.textSecondary,
             ),
           ),
           const SizedBox(height: 6),
@@ -125,26 +126,24 @@ class _CheckoutDialogState extends State<_CheckoutDialog> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               decoration: BoxDecoration(
-                color: AppColors.slate50,
+                color: p.surfaceSubtle,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.black.withValues(alpha: 0.08),
-                ),
+                border: Border.all(color: p.border),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.calendar_today_rounded,
                     size: 16,
-                    color: AppColors.slate600,
+                    color: p.textSecondary,
                   ),
                   const SizedBox(width: 10),
                   Text(
                     formatDate(_checkoutDate),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.jet,
+                      color: p.textPrimary,
                     ),
                   ),
                 ],
@@ -218,7 +217,6 @@ class _RentalDetailSheet extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.jet,
                   ),
                 ),
               ),

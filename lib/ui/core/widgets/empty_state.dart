@@ -18,6 +18,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
@@ -28,28 +29,28 @@ class EmptyState extends StatelessWidget {
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: AppColors.slate100,
+                color: p.surfaceMuted,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Icon(icon, color: AppColors.slate400, size: 28),
+              child: Icon(icon, color: p.textMuted, size: 28),
             ),
             const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.jet,
+                color: p.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
             Text(
               description,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.slate500,
+                color: p.textSecondary,
               ),
             ),
             if (action != null) ...[

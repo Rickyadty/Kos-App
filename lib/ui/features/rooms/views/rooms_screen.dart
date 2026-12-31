@@ -60,9 +60,10 @@ class _RoomsScreenState extends State<RoomsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: p.canvas,
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: kFloatingNavBottomClearance + bottomPad),
         child: FloatingActionButton.extended(
@@ -126,7 +127,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
                               )
                             : RefreshIndicator(
                                 onRefresh: vm.loadRooms,
-                                color: AppColors.jet,
+                                color: p.accent,
                                 child: ListView.separated(
                                   padding: EdgeInsets.fromLTRB(
                                     16,
@@ -187,6 +188,7 @@ class _RoomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final imgUrl = room.gambarUrl;
     final pct = room.occupancyRatio;
     final barColor = pct == 0
@@ -212,10 +214,10 @@ class _RoomCard extends StatelessWidget {
                     Image.network(
                       imgUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => _placeholder(),
+                      errorBuilder: (_, _, _) => _placeholder(p),
                     )
                   else
-                    _placeholder(),
+                    _placeholder(p),
                   Positioned(
                     top: 10,
                     right: 10,
@@ -257,10 +259,10 @@ class _RoomCard extends StatelessWidget {
                   children: [
                     Text(
                       'Kamar ${room.nomorKamar}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.jet,
+                        color: p.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -270,9 +272,9 @@ class _RoomCard extends StatelessWidget {
                           : 'Fasilitas standar Lantai ${room.lantai}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.slate400,
+                        color: p.textMuted,
                       ),
                     ),
                   ],
@@ -284,15 +286,15 @@ class _RoomCard extends StatelessWidget {
                 children: [
                   Text(
                     formatCurrency(room.hargaBulanan),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.jet,
+                      color: p.textPrimary,
                     ),
                   ),
-                  const Text(
+                  Text(
                     '/ bulan',
-                    style: TextStyle(fontSize: 10.5, color: AppColors.slate400),
+                    style: TextStyle(fontSize: 10.5, color: p.textMuted),
                   ),
                 ],
               ),
@@ -302,7 +304,7 @@ class _RoomCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.slate50,
+              color: p.surfaceSubtle,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Column(
@@ -310,20 +312,20 @@ class _RoomCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Kapasitas Penghuni',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.slate500,
+                        color: p.textSecondary,
                       ),
                     ),
                     Text(
                       '${room.jumlahPenghuniAktif} / ${room.kapasitas} orang',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.jet,
+                        color: p.textPrimary,
                       ),
                     ),
                   ],
@@ -334,7 +336,7 @@ class _RoomCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: pct,
                     minHeight: 7,
-                    backgroundColor: AppColors.slate200,
+                    backgroundColor: p.surfaceMuted,
                     valueColor: AlwaysStoppedAnimation(barColor),
                   ),
                 ),
@@ -358,7 +360,7 @@ class _RoomCard extends StatelessWidget {
                 onPressed: onEdit,
                 tooltip: 'Edit Kamar',
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.slate100,
+                  backgroundColor: p.surfaceMuted,
                 ),
                 icon: const Icon(Icons.edit_outlined, size: 18),
               ),
@@ -367,7 +369,7 @@ class _RoomCard extends StatelessWidget {
                 onPressed: onDelete,
                 tooltip: 'Hapus Kamar',
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.slate100,
+                  backgroundColor: p.surfaceMuted,
                   foregroundColor: AppColors.rose,
                 ),
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
@@ -379,11 +381,11 @@ class _RoomCard extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
+  Widget _placeholder(AppPalette p) {
     return Container(
-      color: AppColors.slate100,
-      child: const Center(
-        child: Icon(Icons.bed_rounded, size: 40, color: AppColors.slate400),
+      color: p.surfaceMuted,
+      child: Center(
+        child: Icon(Icons.bed_rounded, size: 40, color: p.textMuted),
       ),
     );
   }

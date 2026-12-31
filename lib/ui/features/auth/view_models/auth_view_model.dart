@@ -135,6 +135,19 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
+  Future<UserModel> updateProfileName(String name) async {
+    final updated = await authService.updateProfileName(name: name);
+    _user = updated;
+    notifyListeners();
+    return updated;
+  }
+
+  Future<void> changePassword(String newPassword) =>
+      authService.changePassword(newPassword: newPassword);
+
+  Future<void> sendPasswordResetEmail(String email) =>
+      authService.sendPasswordResetEmail(email: email);
+
   void clearMessages() {
     if (_generalError != null || _infoMessage != null) {
       _generalError = null;

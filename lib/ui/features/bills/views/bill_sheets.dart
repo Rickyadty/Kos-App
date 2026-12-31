@@ -72,30 +72,31 @@ class _GenerateBillsDialogState extends State<_GenerateBillsDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return AlertDialog(
-      title: const Text(
+      title: Text(
         'Generate Tagihan Bulanan',
         style: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w800,
-          color: AppColors.jet,
+          color: p.textPrimary,
         ),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             'Generate tagihan untuk semua kamar yang memiliki penghuni aktif pada periode yang dipilih. Kamar kosong dan tagihan yang sudah ada akan dilewati otomatis.',
-            style: TextStyle(fontSize: 13, color: AppColors.slate600),
+            style: TextStyle(fontSize: 13, color: p.textSecondary),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Periode *',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.slate600,
+              color: p.textSecondary,
             ),
           ),
           const SizedBox(height: 6),
@@ -105,33 +106,31 @@ class _GenerateBillsDialogState extends State<_GenerateBillsDialog> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               decoration: BoxDecoration(
-                color: AppColors.slate50,
+                color: p.surfaceSubtle,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.black.withValues(alpha: 0.08),
-                ),
+                border: Border.all(color: p.border),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.calendar_month_rounded,
                     size: 18,
-                    color: AppColors.slate600,
+                    color: p.textSecondary,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       formatPeriode(_periode),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.jet,
+                        color: p.textPrimary,
                       ),
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.arrow_drop_down_rounded,
-                    color: AppColors.slate500,
+                    color: p.textSecondary,
                   ),
                 ],
               ),
@@ -260,7 +259,7 @@ class _BillDetailSheetState extends State<_BillDetailSheet> {
                 const SizedBox(height: 16),
                 Text(
                   _error ?? 'Data tagihan tidak ditemukan.',
-                  style: const TextStyle(color: AppColors.roseText),
+                  style: TextStyle(color: context.palette.roseText),
                 ),
                 const SizedBox(height: 16),
                 OutlinedButton(
@@ -272,6 +271,7 @@ class _BillDetailSheetState extends State<_BillDetailSheet> {
           );
         }
 
+        final p = context.palette;
         final bill = _bill!;
         final overdue = isBillOverdue(bill.jatuhTempo, bill.status);
         final payment = bill.payment;
@@ -283,13 +283,12 @@ class _BillDetailSheetState extends State<_BillDetailSheet> {
               padding: const EdgeInsets.fromLTRB(20, 4, 12, 8),
               child: Row(
                 children: [
-                  Expanded(
+                  const Expanded(
                     child: Text(
                       'Detail Tagihan',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.jet,
                       ),
                     ),
                   ),
@@ -339,7 +338,7 @@ class _BillDetailSheetState extends State<_BillDetailSheet> {
                           label: 'Jatuh Tempo',
                           value:
                               '${formatDate(bill.jatuhTempo)}${overdue ? ' (Terlambat)' : ''}',
-                          valueColor: overdue ? AppColors.rose : AppColors.jet,
+                          valueColor: overdue ? AppColors.rose : p.textPrimary,
                         ),
                       ),
                     ],
@@ -349,7 +348,7 @@ class _BillDetailSheetState extends State<_BillDetailSheet> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.emeraldBg.withValues(alpha: 0.5),
+                        color: p.emeraldBg.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: AppColors.emerald.withValues(alpha: 0.25),
@@ -358,19 +357,19 @@ class _BillDetailSheetState extends State<_BillDetailSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Row(
+                          Row(
                             children: [
                               Icon(
                                 Icons.check_circle_rounded,
-                                color: AppColors.emeraldText,
+                                color: p.emeraldText,
                                 size: 18,
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
                                 'Sudah Dibayar',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.emeraldText,
+                                  color: p.emeraldText,
                                 ),
                               ),
                             ],
@@ -382,10 +381,10 @@ class _BillDetailSheetState extends State<_BillDetailSheet> {
                           ),
                           Text(
                             'Jumlah Bayar: ${formatCurrency(payment.jumlahBayar)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.emeraldText,
+                              color: p.emeraldText,
                             ),
                           ),
                           Text(
@@ -415,17 +414,18 @@ class _BillDetailSheetState extends State<_BillDetailSheet> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.slate50,
+                        color: p.surfaceSubtle,
                         borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: p.border),
                       ),
                       child: Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Tagihan belum dibayar.',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: AppColors.slate600,
+                                color: p.textSecondary,
                               ),
                             ),
                           ),

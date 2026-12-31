@@ -154,6 +154,7 @@ class _RoomFormSheetState extends State<_RoomFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final existingUrl = widget.room?.gambarUrl;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -177,10 +178,10 @@ class _RoomFormSheetState extends State<_RoomFormSheet> {
                         _isEdit
                             ? 'Edit Kamar ${widget.room!.nomorKamar}'
                             : 'Tambah Kamar Baru',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.jet,
+                          color: p.textPrimary,
                         ),
                       ),
                     ),
@@ -204,13 +205,13 @@ class _RoomFormSheetState extends State<_RoomFormSheet> {
                           margin: const EdgeInsets.only(bottom: 14),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppColors.roseBg,
+                            color: p.roseBg,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Text(
                             _generalError!,
-                            style: const TextStyle(
-                              color: AppColors.roseText,
+                            style: TextStyle(
+                              color: p.roseText,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -323,10 +324,10 @@ class _RoomFormSheetState extends State<_RoomFormSheet> {
                       const SizedBox(height: 16),
                       Text(
                         _isEdit ? 'Ubah Foto Kamar' : 'Foto Kamar (Opsional)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.slate600,
+                          color: p.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -408,12 +409,12 @@ class _RoomFormSheetState extends State<_RoomFormSheet> {
                       child: FilledButton(
                         onPressed: _saving ? null : _submit,
                         child: _saving
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: p.onAccent,
                                 ),
                               )
                             : Text(

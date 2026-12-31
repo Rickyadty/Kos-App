@@ -43,6 +43,7 @@ class _RoomDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final imgUrl = room.gambarUrl;
     final pct = room.occupancyRatio;
     final barColor = pct == 0
@@ -67,10 +68,10 @@ class _RoomDetailSheet extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Detail Kamar ${room.nomorKamar}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.jet,
+                        color: p.textPrimary,
                       ),
                     ),
                   ),
@@ -98,10 +99,10 @@ class _RoomDetailSheet extends StatelessWidget {
                             Image.network(
                               imgUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => _placeholder(),
+                              errorBuilder: (_, _, _) => _placeholder(p),
                             )
                           else
-                            _placeholder(),
+                            _placeholder(p),
                           Positioned(
                             top: 10,
                             right: 10,
@@ -173,31 +174,29 @@ class _RoomDetailSheet extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.slate50,
+                      color: p.surfaceSubtle,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: Colors.black.withValues(alpha: 0.03),
-                      ),
+                      border: Border.all(color: p.border),
                     ),
                     child: Column(
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               'Okupansi',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.slate500,
+                                color: p.textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             Text(
                               '${room.jumlahPenghuniAktif} / ${room.kapasitas} orang',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.jet,
+                                color: p.textPrimary,
                               ),
                             ),
                           ],
@@ -208,7 +207,7 @@ class _RoomDetailSheet extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: pct,
                             minHeight: 9,
-                            backgroundColor: AppColors.slate200,
+                            backgroundColor: p.surfaceMuted,
                             valueColor: AlwaysStoppedAnimation(barColor),
                           ),
                         ),
@@ -226,9 +225,9 @@ class _RoomDetailSheet extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     'Dibuat: ${formatDate(room.createdAt)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
-                      color: AppColors.slate400,
+                      color: p.textMuted,
                     ),
                   ),
                 ],
@@ -267,11 +266,11 @@ class _RoomDetailSheet extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
+  Widget _placeholder(AppPalette p) {
     return Container(
-      color: AppColors.slate100,
-      child: const Center(
-        child: Icon(Icons.bed_rounded, size: 42, color: AppColors.slate400),
+      color: p.surfaceMuted,
+      child: Center(
+        child: Icon(Icons.bed_rounded, size: 42, color: p.textMuted),
       ),
     );
   }

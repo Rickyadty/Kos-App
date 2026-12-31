@@ -100,7 +100,7 @@ class _PaymentsTabViewState extends State<PaymentsTabView> {
                             )
                           : RefreshIndicator(
                               onRefresh: vm.loadPayments,
-                              color: AppColors.jet,
+                              color: context.palette.accent,
                               child: ListView.separated(
                                 padding: EdgeInsets.fromLTRB(
                                   16,
@@ -172,6 +172,7 @@ class _PaymentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.all(14),
@@ -182,12 +183,12 @@ class _PaymentCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.emeraldBg,
+              color: p.emeraldBg,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_rounded,
-              color: AppColors.emeraldText,
+              color: p.emeraldText,
               size: 22,
             ),
           ),
@@ -200,26 +201,26 @@ class _PaymentCard extends StatelessWidget {
                   'Kamar ${payment.roomBill?.room?.nomorKamar ?? '-'} · ${payment.payer?.name ?? '-'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.jet,
+                    color: p.textPrimary,
                   ),
                 ),
                 Text(
                   '${formatPeriode(payment.roomBill?.periode)} · ${formatDate(payment.tanggalBayar)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: AppColors.slate500,
+                    color: p.textSecondary,
                   ),
                 ),
                 Text(
                   'Diterima: ${payment.receiver?.name ?? '-'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.slate400,
+                    color: p.textMuted,
                   ),
                 ),
               ],
@@ -228,10 +229,10 @@ class _PaymentCard extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             formatCurrency(payment.jumlahBayar),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w800,
-              color: AppColors.emeraldText,
+              color: p.emeraldText,
             ),
           ),
         ],

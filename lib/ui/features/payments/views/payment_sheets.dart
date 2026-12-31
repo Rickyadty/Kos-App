@@ -231,6 +231,7 @@ class _PaymentCreateSheetState extends State<_PaymentCreateSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final bill = _selectedBill;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -255,7 +256,6 @@ class _PaymentCreateSheetState extends State<_PaymentCreateSheet> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.jet,
                         ),
                       ),
                     ),
@@ -279,13 +279,13 @@ class _PaymentCreateSheetState extends State<_PaymentCreateSheet> {
                               margin: const EdgeInsets.only(bottom: 14),
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: AppColors.roseBg,
+                                color: p.roseBg,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Text(
                                 _generalError!,
-                                style: const TextStyle(
-                                  color: AppColors.roseText,
+                                style: TextStyle(
+                                  color: p.roseText,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -345,7 +345,7 @@ class _PaymentCreateSheetState extends State<_PaymentCreateSheet> {
                           InputDecorator(
                             decoration: InputDecoration(
                               labelText: 'Jumlah Bayar (Otomatis)',
-                              fillColor: AppColors.slate100,
+                              fillColor: p.surfaceMuted,
                               helperText:
                                   'Nominal terkunci otomatis sesuai tagihan.',
                               errorText: _fieldError('jumlah_bayar'),
@@ -354,20 +354,20 @@ class _PaymentCreateSheetState extends State<_PaymentCreateSheet> {
                               bill != null
                                   ? formatCurrency(bill.jumlahTagihan)
                                   : 'Rp 0',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.jet,
+                                color: p.textPrimary,
                               ),
                             ),
                           ),
                           const SizedBox(height: 14),
-                          const Text(
+                          Text(
                             'Tanggal Bayar *',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.slate600,
+                              color: p.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -380,26 +380,24 @@ class _PaymentCreateSheetState extends State<_PaymentCreateSheet> {
                                 vertical: 14,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: p.surfaceSubtle,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Colors.black.withValues(alpha: 0.08),
-                                ),
+                                border: Border.all(color: p.border),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.calendar_today_rounded,
                                     size: 17,
-                                    color: AppColors.slate600,
+                                    color: p.textSecondary,
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
                                     formatDate(_tanggalBayar),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.jet,
+                                      color: p.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -436,12 +434,12 @@ class _PaymentCreateSheetState extends State<_PaymentCreateSheet> {
                         onPressed:
                             (_saving || _loadingOptions) ? null : _submit,
                         child: _saving
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: p.onAccent,
                                 ),
                               )
                             : const Text('Lanjutkan Pembayaran'),
@@ -549,7 +547,7 @@ class _PaymentDetailSheetState extends State<_PaymentDetailSheet> {
                 const SizedBox(height: 16),
                 Text(
                   _error ?? 'Data pembayaran tidak ditemukan.',
-                  style: const TextStyle(color: AppColors.roseText),
+                  style: TextStyle(color: context.palette.roseText),
                 ),
                 const SizedBox(height: 16),
                 OutlinedButton(
@@ -561,6 +559,7 @@ class _PaymentDetailSheetState extends State<_PaymentDetailSheet> {
           );
         }
 
+        final pal = context.palette;
         final p = _payment!;
         return Column(
           children: [
@@ -575,7 +574,6 @@ class _PaymentDetailSheetState extends State<_PaymentDetailSheet> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.jet,
                       ),
                     ),
                   ),
@@ -595,7 +593,7 @@ class _PaymentDetailSheetState extends State<_PaymentDetailSheet> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.emeraldBg.withValues(alpha: 0.55),
+                      color: pal.emeraldBg.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Row(
@@ -604,20 +602,20 @@ class _PaymentDetailSheetState extends State<_PaymentDetailSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Row(
+                              Row(
                                 children: [
                                   Icon(
                                     Icons.verified_rounded,
-                                    color: AppColors.emeraldText,
+                                    color: pal.emeraldText,
                                     size: 16,
                                   ),
-                                  SizedBox(width: 5),
+                                  const SizedBox(width: 5),
                                   Text(
                                     'PEMBAYARAN DITERIMA',
                                     style: TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.emeraldText,
+                                      color: pal.emeraldText,
                                       letterSpacing: 0.4,
                                     ),
                                   ),
@@ -626,17 +624,17 @@ class _PaymentDetailSheetState extends State<_PaymentDetailSheet> {
                               const SizedBox(height: 6),
                               Text(
                                 formatCurrency(p.jumlahBayar),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.jet,
+                                  color: pal.textPrimary,
                                 ),
                               ),
                               Text(
                                 'Tanggal: ${formatDate(p.tanggalBayar)}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.slate600,
+                                  color: pal.textSecondary,
                                 ),
                               ),
                             ],
@@ -645,19 +643,19 @@ class _PaymentDetailSheetState extends State<_PaymentDetailSheet> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text(
+                            Text(
                               'ID Transaksi',
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: AppColors.slate500,
+                                color: pal.textMuted,
                               ),
                             ),
                             Text(
                               '#PAY-${p.id}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.jet,
+                                color: pal.textPrimary,
                               ),
                             ),
                           ],

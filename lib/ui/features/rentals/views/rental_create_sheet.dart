@@ -140,6 +140,7 @@ class _RentalCreateSheetState extends State<_RentalCreateSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final selectedRoom = _rooms
         .where((r) => r.id == _selectedRoomId)
         .cast<RoomModel?>()
@@ -168,7 +169,6 @@ class _RentalCreateSheetState extends State<_RentalCreateSheet> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.jet,
                         ),
                       ),
                     ),
@@ -192,13 +192,13 @@ class _RentalCreateSheetState extends State<_RentalCreateSheet> {
                               margin: const EdgeInsets.only(bottom: 14),
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: AppColors.roseBg,
+                                color: p.roseBg,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Text(
                                 _generalError!,
-                                style: const TextStyle(
-                                  color: AppColors.roseText,
+                                style: TextStyle(
+                                  color: p.roseText,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -265,7 +265,7 @@ class _RentalCreateSheetState extends State<_RentalCreateSheet> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: AppColors.skyBg,
+                                color: p.skyBg,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Column(
@@ -273,18 +273,18 @@ class _RentalCreateSheetState extends State<_RentalCreateSheet> {
                                 children: [
                                   Text(
                                     'Info Kamar ${selectedRoom.nomorKamar}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.skyText,
+                                      color: p.skyText,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     'Harga: ${formatCurrency(selectedRoom.hargaBulanan)}/bulan · Lantai ${selectedRoom.lantai}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.skyText,
+                                      color: p.skyText,
                                     ),
                                   ),
                                 ],
@@ -292,12 +292,12 @@ class _RentalCreateSheetState extends State<_RentalCreateSheet> {
                             ),
                           ],
                           const SizedBox(height: 14),
-                          const Text(
+                          Text(
                             'Tanggal Masuk *',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.slate600,
+                              color: p.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -310,26 +310,24 @@ class _RentalCreateSheetState extends State<_RentalCreateSheet> {
                                 vertical: 14,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: p.surfaceSubtle,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Colors.black.withValues(alpha: 0.08),
-                                ),
+                                border: Border.all(color: p.border),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.calendar_today_rounded,
                                     size: 17,
-                                    color: AppColors.slate600,
+                                    color: p.textSecondary,
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
                                     formatDate(_tanggalMasuk),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.jet,
+                                      color: p.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -355,12 +353,12 @@ class _RentalCreateSheetState extends State<_RentalCreateSheet> {
                         onPressed:
                             (_saving || _loadingOptions) ? null : _submit,
                         child: _saving
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: p.onAccent,
                                 ),
                               )
                             : const Text('Simpan Hunian'),

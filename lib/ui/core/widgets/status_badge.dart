@@ -9,7 +9,8 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = _resolve(status);
+    final p = context.palette;
+    final config = _resolve(status, p);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -28,63 +29,20 @@ class StatusBadge extends StatelessWidget {
     );
   }
 
-  _BadgeConfig _resolve(String key) {
+  _BadgeConfig _resolve(String key, AppPalette p) {
     return switch (key) {
-      'kosong' => const _BadgeConfig(
-          'Kosong',
-          AppColors.emeraldBg,
-          AppColors.emeraldText,
-        ),
-      'terisi' => const _BadgeConfig(
-          'Terisi',
-          AppColors.amberBg,
-          AppColors.amberText,
-        ),
-      'penuh' => const _BadgeConfig(
-          'Penuh',
-          AppColors.roseBg,
-          AppColors.roseText,
-        ),
-      'aktif' => const _BadgeConfig(
-          'Aktif',
-          AppColors.skyBg,
-          AppColors.skyText,
-        ),
-      'tidak_aktif' => const _BadgeConfig(
-          'Tidak Aktif',
-          AppColors.slate100,
-          AppColors.slate700,
-        ),
-      'selesai' => const _BadgeConfig(
-          'Selesai',
-          AppColors.slate100,
-          AppColors.slate700,
-        ),
-      'belum_bayar' => const _BadgeConfig(
-          'Belum Bayar',
-          AppColors.roseBg,
-          AppColors.roseText,
-        ),
-      'lunas' => const _BadgeConfig(
-          'Lunas',
-          AppColors.emeraldBg,
-          AppColors.emeraldText,
-        ),
-      'admin' => const _BadgeConfig(
-          'Admin',
-          AppColors.jet,
-          Colors.white,
-        ),
-      'pemilik' => const _BadgeConfig(
-          'Pemilik',
-          AppColors.skyBg,
-          AppColors.skyText,
-        ),
-      _ => _BadgeConfig(
-          key,
-          AppColors.slate100,
-          AppColors.slate700,
-        ),
+      'kosong' => _BadgeConfig('Kosong', p.emeraldBg, p.emeraldText),
+      'terisi' => _BadgeConfig('Terisi', p.amberBg, p.amberText),
+      'penuh' => _BadgeConfig('Penuh', p.roseBg, p.roseText),
+      'aktif' => _BadgeConfig('Aktif', p.skyBg, p.skyText),
+      'tidak_aktif' =>
+        _BadgeConfig('Tidak Aktif', p.surfaceMuted, p.textSecondary),
+      'selesai' => _BadgeConfig('Selesai', p.surfaceMuted, p.textSecondary),
+      'belum_bayar' => _BadgeConfig('Belum Bayar', p.roseBg, p.roseText),
+      'lunas' => _BadgeConfig('Lunas', p.emeraldBg, p.emeraldText),
+      'admin' => _BadgeConfig('Admin', p.accent, p.onAccent),
+      'pemilik' => _BadgeConfig('Pemilik', p.skyBg, p.skyText),
+      _ => _BadgeConfig(key, p.surfaceMuted, p.textSecondary),
     };
   }
 }

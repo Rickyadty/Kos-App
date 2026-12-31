@@ -129,7 +129,7 @@ class _BillsTabViewState extends State<BillsTabView> {
                             )
                           : RefreshIndicator(
                               onRefresh: vm.loadBills,
-                              color: AppColors.jet,
+                              color: context.palette.accent,
                               child: ListView.separated(
                                 padding: EdgeInsets.fromLTRB(
                                   16,
@@ -211,6 +211,7 @@ class _BillCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final overdue = isBillOverdue(bill.jatuhTempo, bill.status);
 
     return AppCard(
@@ -228,17 +229,17 @@ class _BillCard extends StatelessWidget {
                   children: [
                     Text(
                       'Kamar ${bill.room?.nomorKamar ?? '-'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.jet,
+                        color: p.textPrimary,
                       ),
                     ),
                     Text(
                       formatPeriode(bill.periode),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.slate500,
+                        color: p.textSecondary,
                       ),
                     ),
                   ],
@@ -253,10 +254,10 @@ class _BillCard extends StatelessWidget {
             children: [
               Text(
                 formatCurrency(bill.jumlahTagihan),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.jet,
+                  color: p.textPrimary,
                 ),
               ),
               Text(
@@ -264,7 +265,7 @@ class _BillCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: overdue ? FontWeight.w700 : FontWeight.w500,
-                  color: overdue ? AppColors.rose : AppColors.slate500,
+                  color: overdue ? AppColors.rose : p.textSecondary,
                 ),
               ),
             ],
@@ -284,8 +285,8 @@ class _BillCard extends StatelessWidget {
                 FilledButton.tonalIcon(
                   onPressed: onPay,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.emeraldBg,
-                    foregroundColor: AppColors.emeraldText,
+                    backgroundColor: p.emeraldBg,
+                    foregroundColor: p.emeraldText,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 8,

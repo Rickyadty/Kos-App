@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/toast_helper.dart';
 import '../view_models/auth_view_model.dart';
+import 'account_sheets.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.viewModel});
@@ -180,8 +181,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.palette.surface,
                             borderRadius: BorderRadius.circular(28),
+                            border: Border.all(color: context.palette.border),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.25),
@@ -193,6 +195,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: ListenableBuilder(
                             listenable: widget.viewModel,
                             builder: (context, _) {
+                              final p = context.palette;
                               final vm = widget.viewModel;
                               return Form(
                                 key: _formKey,
@@ -208,7 +211,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       Container(
                                         padding: const EdgeInsets.all(4),
                                         decoration: BoxDecoration(
-                                          color: AppColors.slate100,
+                                          color: p.surfaceMuted,
                                           borderRadius:
                                               BorderRadius.circular(999),
                                         ),
@@ -255,10 +258,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                               _isRegisterMode
                                                   ? 'Buat Akun Baru'
                                                   : 'Masuk ke Sistem',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 19,
                                                 fontWeight: FontWeight.w800,
-                                                color: AppColors.jet,
+                                                color: p.textPrimary,
                                               ),
                                             ),
                                             const SizedBox(height: 4),
@@ -266,9 +269,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                               _isRegisterMode
                                                   ? 'Daftarkan akun pengelola Kos Ricky'
                                                   : 'Masukkan kredensial akun Anda',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 13,
-                                                color: AppColors.slate500,
+                                                color: p.textSecondary,
                                               ),
                                             ),
                                           ],
@@ -351,12 +354,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ],
 
                                     if (_isRegisterMode) ...[
-                                      const Text(
+                                      Text(
                                         'NAMA LENGKAP',
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.slate600,
+                                          color: p.textSecondary,
                                           letterSpacing: 0.6,
                                         ),
                                       ),
@@ -385,12 +388,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                       const SizedBox(height: 14),
                                     ],
 
-                                    const Text(
+                                    Text(
                                       'EMAIL',
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.slate600,
+                                        color: p.textSecondary,
                                         letterSpacing: 0.6,
                                       ),
                                     ),
@@ -423,12 +426,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                     const SizedBox(height: 14),
 
-                                    const Text(
+                                    Text(
                                       'PASSWORD',
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.slate600,
+                                        color: p.textSecondary,
                                         letterSpacing: 0.6,
                                       ),
                                     ),
@@ -476,6 +479,38 @@ class _LoginScreenState extends State<LoginScreen> {
                                         return null;
                                       },
                                     ),
+
+                                    if (!_isRegisterMode) ...[
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton(
+                                          onPressed: () =>
+                                              showForgotPasswordDialog(
+                                            context: context,
+                                            viewModel: vm,
+                                            initialEmail:
+                                                _emailController.text.trim(),
+                                          ),
+                                          style: TextButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 4,
+                                            ),
+                                            minimumSize: Size.zero,
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
+                                          ),
+                                          child: Text(
+                                            'Lupa password?',
+                                            style: TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: p.textSecondary,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
 
                                     if (_isRegisterMode) ...[
                                       const SizedBox(height: 14),
@@ -576,8 +611,9 @@ class _ModeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Material(
-      color: selected ? AppColors.jet : Colors.transparent,
+      color: selected ? p.accent : Colors.transparent,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -590,7 +626,7 @@ class _ModeTab extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : AppColors.slate600,
+              color: selected ? p.onAccent : p.textSecondary,
             ),
           ),
         ),

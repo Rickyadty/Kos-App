@@ -55,13 +55,14 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return AlertDialog(
       title: Text(
         widget.title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w700,
-          color: AppColors.jet,
+          color: p.textPrimary,
         ),
       ),
       content: SizedBox(
@@ -78,10 +79,10 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
                 ),
                 Text(
                   '$_year',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.jet,
+                    color: p.textPrimary,
                   ),
                 ),
                 IconButton(
@@ -106,7 +107,7 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
                 final isSelected = m == _month;
                 final label = indonesianMonths[index].substring(0, 3);
                 return Material(
-                  color: isSelected ? AppColors.jet : AppColors.slate100,
+                  color: isSelected ? p.accent : p.surfaceMuted,
                   borderRadius: BorderRadius.circular(12),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
@@ -117,8 +118,7 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color:
-                              isSelected ? Colors.white : AppColors.slate700,
+                          color: isSelected ? p.onAccent : p.textSecondary,
                         ),
                       ),
                     ),

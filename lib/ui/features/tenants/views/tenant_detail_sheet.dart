@@ -51,6 +51,7 @@ class _TenantDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final t = initialTenant;
     final initial = t.name.isNotEmpty ? t.name[0].toUpperCase() : '?';
 
@@ -73,7 +74,6 @@ class _TenantDetailSheet extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.jet,
                       ),
                     ),
                   ),
@@ -96,14 +96,14 @@ class _TenantDetailSheet extends StatelessWidget {
                         width: 56,
                         height: 56,
                         decoration: BoxDecoration(
-                          color: AppColors.jet,
+                          color: p.accent,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Center(
                           child: Text(
                             initial,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.onAccent,
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
                             ),
@@ -117,10 +117,10 @@ class _TenantDetailSheet extends StatelessWidget {
                           children: [
                             Text(
                               t.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.jet,
+                                color: p.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 5),
