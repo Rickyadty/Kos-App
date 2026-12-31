@@ -7,7 +7,9 @@ import 'package:kos_app/data/models/room_bill_model.dart';
 import 'package:kos_app/data/models/room_model.dart';
 import 'package:kos_app/data/models/user_model.dart';
 import 'package:kos_app/data/services/auth_service.dart';
+import 'package:kos_app/ui/core/widgets/animated_tab_stack.dart';
 import 'package:kos_app/ui/features/auth/view_models/auth_view_model.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _UnauthenticatedAuthViewModel extends AuthViewModel {
@@ -204,5 +206,42 @@ void main() {
     expect(find.text('Sistem Manajemen Kos'), findsOneWidget);
     expect(find.text('Masuk ke Sistem'), findsOneWidget);
     expect(find.text('Daftar'), findsOneWidget);
+  });
+
+  testWidgets('AnimatedTabStack transitions smoothly between tabs', (tester) async {
+    int currentIndex = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            return Scaffold(
+              body: AnimatedTabStack(
+                index: currentIndex,
+                children: const [
+                  Center(child: Text('Tab Satu')),
+                  Center(child: Text('Tab Dua')),
+                ],
+              ),
+              floatingActionButton: FloatingActionButton(
+                onPressed: () => setState(() => currentIndex = 1),
+                child: const Icon(Icons.arrow_forward),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('Tab Satu'), findsOneWidget);
+    expect(find.text('Tab Dua'), findsNothing);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tab Satu'), findsNothing);
+    expect(find.text('Tab Dua'), findsOneWidget);
   });
 }

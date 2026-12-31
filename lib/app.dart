@@ -110,22 +110,39 @@ class _KosAppState extends State<KosApp> {
       home: ListenableBuilder(
         listenable: _authViewModel,
         builder: (context, _) {
+          final Widget screen;
           if (_authViewModel.isInitializing) {
-            return const _SplashScreen();
+            screen = const _SplashScreen(key: ValueKey('splash'));
+          } else if (!_authViewModel.isAuthenticated) {
+            screen = LoginScreen(
+              key: const ValueKey('login'),
+              viewModel: _authViewModel,
+            );
+          } else {
+            screen = MainShell(
+              key: const ValueKey('main'),
+              authViewModel: _authViewModel,
+              dashboardViewModel: _dashboardViewModel,
+              roomsViewModel: _roomsViewModel,
+              tenantsViewModel: _tenantsViewModel,
+              rentalsViewModel: _rentalsViewModel,
+              billsViewModel: _billsViewModel,
+              paymentsViewModel: _paymentsViewModel,
+            );
           }
 
-          if (!_authViewModel.isAuthenticated) {
-            return LoginScreen(viewModel: _authViewModel);
-          }
-
-          return MainShell(
-            authViewModel: _authViewModel,
-            dashboardViewModel: _dashboardViewModel,
-            roomsViewModel: _roomsViewModel,
-            tenantsViewModel: _tenantsViewModel,
-            rentalsViewModel: _rentalsViewModel,
-            billsViewModel: _billsViewModel,
-            paymentsViewModel: _paymentsViewModel,
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 380),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.97, end: 1.0).animate(animation),
+                child: child,
+              ),
+            ),
+            child: screen,
           );
         },
       ),
@@ -134,7 +151,7 @@ class _KosAppState extends State<KosApp> {
 }
 
 class _SplashScreen extends StatelessWidget {
-  const _SplashScreen();
+  const _SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

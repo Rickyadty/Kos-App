@@ -2,6 +2,7 @@ import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/animated_tab_stack.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/section_widgets.dart';
 import '../../core/widgets/status_badge.dart';
@@ -231,20 +232,48 @@ class _MainShellState extends State<MainShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_titles[_currentIndex]),
-            if (_currentIndex == 0)
-              const Text(
-                'Manajemen Kos',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.slate500,
-                ),
+        title: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.2),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
               ),
-          ],
+            );
+          },
+          layoutBuilder: (currentChild, previousChildren) {
+            return Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                ...previousChildren,
+                ?currentChild,
+              ],
+            );
+          },
+          child: Column(
+            key: ValueKey(_currentIndex),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_titles[_currentIndex]),
+              if (_currentIndex == 0)
+                const Text(
+                  'Manajemen Kos',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.slate500,
+                  ),
+                ),
+            ],
+          ),
         ),
         actions: [
           Padding(
@@ -277,7 +306,7 @@ class _MainShellState extends State<MainShell> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          IndexedStack(
+          AnimatedTabStack(
             index: _currentIndex,
             children: [
               DashboardScreen(

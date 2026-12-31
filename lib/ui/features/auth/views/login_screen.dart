@@ -196,59 +196,85 @@ class _LoginScreenState extends State<LoginScreen> {
                               final vm = widget.viewModel;
                               return Form(
                                 key: _formKey,
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    // Mode toggle
-                                    Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.slate100,
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: _ModeTab(
-                                              label: 'Masuk',
-                                              selected: !_isRegisterMode,
-                                              onTap: () => _switchMode(false),
+                                child: AnimatedSize(
+                                  duration: const Duration(milliseconds: 260),
+                                  curve: Curves.easeOutCubic,
+                                  alignment: Alignment.topCenter,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      // Mode toggle
+                                      Container(
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.slate100,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: _ModeTab(
+                                                label: 'Masuk',
+                                                selected: !_isRegisterMode,
+                                                onTap: () => _switchMode(false),
+                                              ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            child: _ModeTab(
-                                              label: 'Daftar',
-                                              selected: _isRegisterMode,
-                                              onTap: () => _switchMode(true),
+                                            Expanded(
+                                              child: _ModeTab(
+                                                label: 'Daftar',
+                                                selected: _isRegisterMode,
+                                                onTap: () => _switchMode(true),
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 20),
-                                    Text(
-                                      _isRegisterMode
-                                          ? 'Buat Akun Baru'
-                                          : 'Masuk ke Sistem',
-                                      style: const TextStyle(
-                                        fontSize: 19,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.jet,
+                                      const SizedBox(height: 20),
+                                      AnimatedSwitcher(
+                                        duration:
+                                            const Duration(milliseconds: 220),
+                                        switchInCurve: Curves.easeOutCubic,
+                                        switchOutCurve: Curves.easeInCubic,
+                                        layoutBuilder:
+                                            (currentChild, previousChildren) =>
+                                                Stack(
+                                          alignment: Alignment.centerLeft,
+                                          children: [
+                                            ...previousChildren,
+                                            ?currentChild,
+                                          ],
+                                        ),
+                                        child: Column(
+                                          key: ValueKey(_isRegisterMode),
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              _isRegisterMode
+                                                  ? 'Buat Akun Baru'
+                                                  : 'Masuk ke Sistem',
+                                              style: const TextStyle(
+                                                fontSize: 19,
+                                                fontWeight: FontWeight.w800,
+                                                color: AppColors.jet,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              _isRegisterMode
+                                                  ? 'Daftarkan akun pengelola Kos Ricky'
+                                                  : 'Masukkan kredensial akun Anda',
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                                color: AppColors.slate500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      _isRegisterMode
-                                          ? 'Daftarkan akun pengelola Kos Ricky'
-                                          : 'Masukkan kredensial akun Anda',
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: AppColors.slate500,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 18),
+                                      const SizedBox(height: 18),
 
                                     if (vm.generalError != null) ...[
                                       Container(
@@ -518,6 +544,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     ),
                                   ],
+                                  ),
                                 ),
                               );
                             },

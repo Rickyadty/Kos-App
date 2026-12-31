@@ -2,6 +2,7 @@ import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/animated_tab_stack.dart';
 import '../../bills/view_models/bills_view_model.dart';
 import '../../bills/views/bill_sheets.dart';
 import '../../bills/views/bills_tab_view.dart';
@@ -72,22 +73,35 @@ class FinanceScreen extends StatelessWidget {
       backgroundColor: AppColors.canvas,
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: kFloatingNavBottomClearance + bottomPad),
-        child: FloatingActionButton.extended(
-          onPressed: () {
-            if (activeSegment == 0) {
-              showGenerateBillsDialog(
-                context: context,
-                viewModel: billsViewModel,
-              );
-            } else {
-              _openCreatePayment(context);
-            }
-          },
-          icon: Icon(
-            activeSegment == 0 ? Icons.autorenew_rounded : Icons.add_rounded,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.9, end: 1.0).animate(animation),
+              child: child,
+            ),
           ),
-          label: Text(
-            activeSegment == 0 ? 'Generate Tagihan' : 'Catat Pembayaran',
+          child: FloatingActionButton.extended(
+            key: ValueKey(activeSegment),
+            onPressed: () {
+              if (activeSegment == 0) {
+                showGenerateBillsDialog(
+                  context: context,
+                  viewModel: billsViewModel,
+                );
+              } else {
+                _openCreatePayment(context);
+              }
+            },
+            icon: Icon(
+              activeSegment == 0 ? Icons.autorenew_rounded : Icons.add_rounded,
+            ),
+            label: Text(
+              activeSegment == 0 ? 'Generate Tagihan' : 'Catat Pembayaran',
+            ),
           ),
         ),
       ),
@@ -165,7 +179,7 @@ class FinanceScreen extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: IndexedStack(
+            child: AnimatedTabStack(
               index: activeSegment,
               children: [
                 BillsTabView(

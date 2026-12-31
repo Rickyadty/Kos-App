@@ -204,6 +204,45 @@ class AppTheme {
         space: 1,
         thickness: 1,
       ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: _FluidPageTransitionsBuilder(),
+          TargetPlatform.iOS: _FluidPageTransitionsBuilder(),
+          TargetPlatform.windows: _FluidPageTransitionsBuilder(),
+          TargetPlatform.macOS: _FluidPageTransitionsBuilder(),
+          TargetPlatform.linux: _FluidPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: _FluidPageTransitionsBuilder(),
+        },
+      ),
+    );
+  }
+}
+
+class _FluidPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _FluidPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.06, 0),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
     );
   }
 }
