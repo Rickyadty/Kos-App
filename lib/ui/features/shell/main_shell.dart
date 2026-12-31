@@ -1,0 +1,340 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/confirm_dialog.dart';
+import '../../core/widgets/section_widgets.dart';
+import '../../core/widgets/status_badge.dart';
+import '../../core/widgets/toast_helper.dart';
+import '../auth/view_models/auth_view_model.dart';
+import '../bills/view_models/bills_view_model.dart';
+import '../bills/views/bill_sheets.dart';
+import '../dashboard/view_models/dashboard_view_model.dart';
+import '../dashboard/views/dashboard_screen.dart';
+import '../finance/views/finance_screen.dart';
+import '../payments/view_models/payments_view_model.dart';
+import '../payments/views/payment_sheets.dart';
+import '../rentals/view_models/rentals_view_model.dart';
+import '../rentals/views/rentals_screen.dart';
+import '../rooms/view_models/rooms_view_model.dart';
+import '../rooms/views/rooms_screen.dart';
+import '../tenants/view_models/tenants_view_model.dart';
+import '../tenants/views/tenants_screen.dart';
+
+class MainShell extends StatefulWidget {
+  const MainShell({
+    super.key,
+    required this.authViewModel,
+    required this.dashboardViewModel,
+    required this.roomsViewModel,
+    required this.tenantsViewModel,
+    required this.rentalsViewModel,
+    required this.billsViewModel,
+    required this.paymentsViewModel,
+  });
+
+  final AuthViewModel authViewModel;
+  final DashboardViewModel dashboardViewModel;
+  final RoomsViewModel roomsViewModel;
+  final TenantsViewModel tenantsViewModel;
+  final RentalsViewModel rentalsViewModel;
+  final BillsViewModel billsViewModel;
+  final PaymentsViewModel paymentsViewModel;
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _currentIndex = 0;
+  int _financeSegment = 0;
+
+  static const _titles = [
+    'Kos Ricky',
+    'Listing Kamar',
+    'Penghuni',
+    'Hunian',
+    'Keuangan',
+  ];
+
+  void _openTab(int index, {int? financeSegment}) {
+    setState(() {
+      _currentIndex = index;
+      if (financeSegment != null) {
+        _financeSegment = financeSegment;
+      }
+    });
+  }
+
+  void _openBillDetailFromDashboard(int billId) {
+    _openTab(4, financeSegment: 0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showBillDetailSheet(
+        context: context,
+        viewModel: widget.billsViewModel,
+        billId: billId,
+        onPayBill: (id) {
+          _openTab(4, financeSegment: 1);
+          showPaymentCreateSheet(
+            context: context,
+            viewModel: widget.paymentsViewModel,
+            prefillBillId: id,
+          ).then((created) {
+            if (created) widget.billsViewModel.loadBills();
+          });
+        },
+        onViewPayment: (paymentId) {
+          _openPaymentDetailFromDashboard(paymentId);
+        },
+      );
+    });
+  }
+
+  void _openPaymentDetailFromDashboard(int paymentId) {
+    _openTab(4, financeSegment: 1);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showPaymentDetailSheet(
+        context: context,
+        viewModel: widget.paymentsViewModel,
+        paymentId: paymentId,
+        onViewBill: (billId) {
+          _openBillDetailFromDashboard(billId);
+        },
+      );
+    });
+  }
+
+  void _showProfileSheet() {
+    final user = widget.authViewModel.user;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SheetDragHandle(),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: AppColors.jet,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Center(
+                      child: Text(
+                        (user?.name.isNotEmpty ?? false)
+                            ? user!.name[0].toUpperCase()
+                            : 'A',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user?.name ?? 'Administrator',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.jet,
+                          ),
+                        ),
+                        Text(
+                          user?.email ?? '-',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.slate500,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        StatusBadge(status: user?.role ?? 'admin'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              const Divider(),
+              const ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.cloud_done_outlined),
+                title: Text(
+                  'Database',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  'Supabase Cloud (kos-ricky)',
+                  style: TextStyle(fontSize: 11.5),
+                ),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.logout_rounded,
+                  color: AppColors.rose,
+                ),
+                title: const Text(
+                  'Keluar / Logout',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.rose,
+                  ),
+                ),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  final ok = await showConfirmDialog(
+                    context: context,
+                    title: 'Konfirmasi Logout',
+                    message:
+                        'Apakah Anda yakin ingin keluar dari Kos Ricky?',
+                    confirmText: 'Ya, Logout',
+                    variant: ConfirmVariant.danger,
+                  );
+                  if (!ok || !mounted) return;
+                  await widget.authViewModel.logout();
+                  if (!mounted) return;
+                  showAppToast(
+                    context,
+                    'Logout berhasil. Sampai jumpa!',
+                    type: ToastType.success,
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final userInitial = (widget.authViewModel.user?.name.isNotEmpty ?? false)
+        ? widget.authViewModel.user!.name[0].toUpperCase()
+        : 'A';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_titles[_currentIndex]),
+            if (_currentIndex == 0)
+              const Text(
+                'Manajemen Kos',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.slate500,
+                ),
+              ),
+          ],
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: GestureDetector(
+              onTap: _showProfileSheet,
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.jet,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: Center(
+                  child: Text(
+                    userInitial,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          DashboardScreen(
+            viewModel: widget.dashboardViewModel,
+            onNavigateToRooms: () => _openTab(1),
+            onNavigateToTenants: () => _openTab(2),
+            onNavigateToBills: () => _openTab(4, financeSegment: 0),
+            onNavigateToPayments: () => _openTab(4, financeSegment: 1),
+            onOpenBillDetail: _openBillDetailFromDashboard,
+            onOpenPaymentDetail: _openPaymentDetailFromDashboard,
+          ),
+          RoomsScreen(viewModel: widget.roomsViewModel),
+          TenantsScreen(viewModel: widget.tenantsViewModel),
+          RentalsScreen(viewModel: widget.rentalsViewModel),
+          FinanceScreen(
+            activeSegment: _financeSegment,
+            onSegmentChanged: (s) => setState(() => _financeSegment = s),
+            billsViewModel: widget.billsViewModel,
+            paymentsViewModel: widget.paymentsViewModel,
+          ),
+        ],
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            top: BorderSide(color: Colors.black.withValues(alpha: 0.05)),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: (index) => _openTab(index),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard_rounded),
+              label: 'Dashboard',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bed_outlined),
+              selectedIcon: Icon(Icons.bed_rounded),
+              label: 'Kamar',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.people_outline_rounded),
+              selectedIcon: Icon(Icons.people_rounded),
+              label: 'Penghuni',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.key_outlined),
+              selectedIcon: Icon(Icons.key_rounded),
+              label: 'Hunian',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.account_balance_wallet_outlined),
+              selectedIcon: Icon(Icons.account_balance_wallet_rounded),
+              label: 'Keuangan',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

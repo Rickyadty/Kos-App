@@ -1,0 +1,183 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'data/services/auth_service.dart';
+import 'data/services/bill_service.dart';
+import 'data/services/dashboard_service.dart';
+import 'data/services/payment_service.dart';
+import 'data/services/rental_service.dart';
+import 'data/services/room_service.dart';
+import 'data/services/tenant_service.dart';
+import 'ui/core/theme/app_theme.dart';
+import 'ui/features/auth/view_models/auth_view_model.dart';
+import 'ui/features/auth/views/login_screen.dart';
+import 'ui/features/bills/view_models/bills_view_model.dart';
+import 'ui/features/dashboard/view_models/dashboard_view_model.dart';
+import 'ui/features/payments/view_models/payments_view_model.dart';
+import 'ui/features/rentals/view_models/rentals_view_model.dart';
+import 'ui/features/rooms/view_models/rooms_view_model.dart';
+import 'ui/features/shell/main_shell.dart';
+import 'ui/features/tenants/view_models/tenants_view_model.dart';
+
+class KosApp extends StatefulWidget {
+  const KosApp({
+    super.key,
+    this.authViewModelOverride,
+    this.supabaseClientOverride,
+  });
+
+  /// Optional overrides used by widget tests.
+  final AuthViewModel? authViewModelOverride;
+  final SupabaseClient? supabaseClientOverride;
+
+  @override
+  State<KosApp> createState() => _KosAppState();
+}
+
+class _KosAppState extends State<KosApp> {
+  late final AuthViewModel _authViewModel;
+  late final DashboardViewModel _dashboardViewModel;
+  late final RoomsViewModel _roomsViewModel;
+  late final TenantsViewModel _tenantsViewModel;
+  late final RentalsViewModel _rentalsViewModel;
+  late final BillsViewModel _billsViewModel;
+  late final PaymentsViewModel _paymentsViewModel;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final client = widget.supabaseClientOverride ??
+        (widget.authViewModelOverride != null
+            ? widget.authViewModelOverride!.authService.client
+            : Supabase.instance.client);
+
+    final authService = AuthService(client: client);
+    _authViewModel = widget.authViewModelOverride ??
+        AuthViewModel(authService: authService);
+
+    final dashboardService = DashboardService(client: client);
+    final roomService = RoomService(client: client);
+    final tenantService = TenantService(client: client);
+    final rentalService = RentalService(client: client);
+    final billService = BillService(client: client);
+    final paymentService = PaymentService(client: client);
+
+    _dashboardViewModel = DashboardViewModel(
+      dashboardService: dashboardService,
+      roomService: roomService,
+    );
+    _roomsViewModel = RoomsViewModel(roomService: roomService);
+    _tenantsViewModel = TenantsViewModel(tenantService: tenantService);
+    _rentalsViewModel = RentalsViewModel(
+      rentalService: rentalService,
+      tenantService: tenantService,
+      roomService: roomService,
+    );
+    _billsViewModel = BillsViewModel(billService: billService);
+    _paymentsViewModel = PaymentsViewModel(
+      paymentService: paymentService,
+      billService: billService,
+      tenantService: tenantService,
+      rentalService: rentalService,
+    );
+
+    if (widget.authViewModelOverride == null) {
+      _authViewModel.initAuth();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.authViewModelOverride == null) {
+      _authViewModel.dispose();
+    }
+    _dashboardViewModel.dispose();
+    _roomsViewModel.dispose();
+    _tenantsViewModel.dispose();
+    _rentalsViewModel.dispose();
+    _billsViewModel.dispose();
+    _paymentsViewModel.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Kos Ricky',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      home: ListenableBuilder(
+        listenable: _authViewModel,
+        builder: (context, _) {
+          if (_authViewModel.isInitializing) {
+            return const _SplashScreen();
+          }
+
+          if (!_authViewModel.isAuthenticated) {
+            return LoginScreen(viewModel: _authViewModel);
+          }
+
+          return MainShell(
+            authViewModel: _authViewModel,
+            dashboardViewModel: _dashboardViewModel,
+            roomsViewModel: _roomsViewModel,
+            tenantsViewModel: _tenantsViewModel,
+            rentalsViewModel: _rentalsViewModel,
+            billsViewModel: _billsViewModel,
+            paymentsViewModel: _paymentsViewModel,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SplashScreen extends StatelessWidget {
+  const _SplashScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF09090B),
+              AppColors.jet,
+              AppColors.slate800,
+            ],
+          ),
+        ),
+        child: const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.home_rounded, color: Colors.white, size: 52),
+              SizedBox(height: 14),
+              Text(
+                'Kos Ricky',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(height: 22),
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
